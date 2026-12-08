@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IronCare Treinos" />
+  <title>IronCare Treinos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-main: #0b0f19;
+      --bg-card: #121826;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-main);
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Header Animado */
+    .hero-header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, #0f172a 0%, #0b0f19 68%, #09121e 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(42px);
+      opacity: 0.32;
+      pointer-events: none;
+      animation: auroraFloat 9s ease-in-out infinite alternate;
+    }
+    .aurora-1 {
+      width: 190px; height: 190px;
+      top: -85px; left: -35px;
+      background: radial-gradient(circle, #3b82f6, transparent 70%);
+    }
+    .aurora-2 {
+      width: 210px; height: 210px;
+      top: -95px; right: -45px;
+      background: radial-gradient(circle, #10b981, transparent 70%);
+      animation-delay: -4.5s;
+    }
+    @keyframes auroraFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(22px, 14px) scale(1.16); }
+    }
+
+    .logo-float {
+      animation: floatLogo 3.6s ease-in-out infinite;
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.45);
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .shimmer-title {
+      background: linear-gradient(100deg, #f8fafc 20%, #60a5fa 48%, #34d399 58%, #f8fafc 82%);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerMove 5s linear infinite;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 200% center; }
+      100% { background-position: -40% center; }
+    }
+
+    .ecg-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: ecgPulse 3.2s linear infinite;
+    }
+    @keyframes ecgPulse {
+      0% { stroke-dashoffset: 420; opacity: 0.4; }
+      45% { opacity: 1; }
+      100% { stroke-dashoffset: -420; opacity: 0.35; }
+    }
+
+    /* Modais responsivos para mobile */
+    .modal-panel {
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-body-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav {
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+    main {
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b0f19] text-slate-100 antialiased">
+
+  <!-- HEADER ANIMADO -->
+  <header class="hero-header sticky top-0 z-30">
+    <div class="aurora-orb aurora-1"></div>
+    <div class="aurora-orb aurora-2"></div>
+
+    <div class="relative z-10 max-w-xl mx-auto px-4 pb-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="logo-float w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 via-blue-600 to-emerald-500 flex items-center justify-center shrink-0 border border-white/20">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="shimmer-title text-lg font-extrabold tracking-tight leading-tight truncate">IronCare Treinos</h1>
+            <p class="text-[11px] text-slate-400 truncate">Definição &amp; Proteção Articular</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 shrink-0">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
+          <span class="text-[10px] font-semibold text-emerald-300">Salvo no dispositivo</span>
+        </div>
+      </div>
+
+      <!-- Faixa dinâmica do treino do dia -->
+      <div id="todayBanner" class="mt-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-900/75 border border-slate-700/60 backdrop-blur-md">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="todayDayBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 shrink-0">Hoje</span>
+          <span id="todaySuggestion" class="text-xs text-slate-200 truncate font-medium">Carregando rotina...</span>
+        </div>
+        <button id="todayQuickStart" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white shrink-0 transition">
+          Iniciar
+        </button>
+      </div>
+    </div>
+
+    <!-- Linha ECG Animada -->
+    <svg class="w-full h-3 block opacity-80" viewBox="0 0 600 20" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.1"/>
+          <stop offset="50%" stop-color="#34d399" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,12 L190,12 L205,12 L214,4 L224,18 L234,2 L244,15 L254,12 L420,12 L434,12 L442,6 L450,17 L458,4 L466,14 L476,12 L600,12"
+            fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1.4"/>
+      <path class="ecg-path" d="M0,12 L190,12 L205,12 L214,4 L224,18 L234,2 L244,15 L254,12 L420,12 L434,12 L442,6 L450,17 L458,4 L466,14 L476,12 L600,12"
+            fill="none" stroke="url(#ecgGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-xl mx-auto px-4 pt-4">
+
+    <!-- ABA: TREINAR -->
+    <section id="tab-train" class="space-y-4">
+      <!-- Resumo -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#121826] border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400 font-medium">Treinos Concluídos</p>
+          <p id="statTotalWorkouts" class="text-2xl font-extrabold text-white mt-0.5">0</p>
+          <p class="text-[11px] text-emerald-400 font-medium mt-0.5">Meta: 4x na semana</p>
+        </div>
+        <div class="bg-[#121826] border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400 font-medium">Última Sessão</p>
+          <p id="statLastSession" class="text-sm font-bold text-white mt-1.5 truncate">Nenhum registro</p>
+          <p id="statLastSub" class="text-[11px] text-slate-400 mt-0.5 truncate">Comece hoje!</p>
+        </div>
+      </div>
+
+      <!-- Aquecimento Padrão -->
+      <div class="bg-[#121826] border border-amber-500/25 rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Aquecimento Padrão (5–10 min)</h2>
+        </div>
+        <div id="warmupList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Divisão Semanal -->
+      <div>
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3 px-0.5">Sua Divisão Semanal</h2>
+        <div id="routinesContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ABA: HISTÓRICO -->
+    <section id="tab-history" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Histórico de Treinos</h2>
+        <span id="historyCount" class="text-xs text-slate-400">0 sessões</span>
+      </div>
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+
+    <!-- ABA: PROGRESSO -->
+    <section id="tab-progress" class="hidden space-y-4">
+      <h2 class="text-base font-bold text-white">Evolução de Cargas</h2>
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <label class="block text-xs text-slate-400 font-semibold">Selecione o exercício</label>
+        <select id="progressExerciseSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></select>
+        <div class="relative w-full h-52 bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+          <canvas id="progressChart" class="w-full h-full"></canvas>
+        </div>
+        <div id="progressSummary" class="grid grid-cols-3 gap-2 pt-1 text-center"></div>
+      </div>
+    </section>
+
+    <!-- ABA: ROTINAS & CONFIG -->
+    <section id="tab-routines" class="hidden space-y-4">
+      <h2 class="text-base font-bold text-white">Gerenciar Rotinas &amp; Backup</h2>
+
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold text-white">Tempo de Descanso Padrão</p>
+            <p class="text-xs text-slate-400">Inicia automaticamente ao concluir uma série</p>
+          </div>
+          <select id="defaultRestSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-blue-300">
+            <option value="60">60 seg</option>
+            <option value="75">75 seg</option>
+            <option value="90">90 seg</option>
+            <option value="120">120 seg</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <p class="text-sm font-bold text-white">Adicionar Exercício a uma Rotina</p>
+        <select id="addRoutineSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+        <input id="addExName" type="text" placeholder="Nome do exercício (ex.: Remada Cavalinho)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" />
+        <input id="addExMachine" type="text" placeholder="Aparelho na academia" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="addExSets" type="number" min="1" max="8" value="3" placeholder="Séries" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="addExReps" type="text" value="12-15" placeholder="Reps (ex: 12-15)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <button id="btnAddExercise" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-bold text-white transition">
+          + Adicionar Exercício
+        </button>
+      </div>
+
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <p class="text-sm font-bold text-white">Backup dos seus Dados</p>
+        <p class="text-xs text-slate-400">Exporte seu histórico, cargas e vídeos salvos em JSON para não perder nada ao trocar de aparelho.</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnExportBackup" class="py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+            Exportar JSON
+          </button>
+          <label class="py-2.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 text-xs font-bold text-center cursor-pointer">
+            Importar JSON
+            <input id="inputImportBackup" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="btnResetAll" class="w-full mt-1 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+          Restaurar Rotinas Padrão
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TELA DE TREINO ATIVO (OVERLAY) -->
+  <div id="activeWorkoutScreen" class="hidden fixed inset-0 z-40 bg-[#0b0f19] flex flex-col">
+    <div class="bg-[#121826] border-b border-slate-800 px-4 pb-3" style="padding-top: max(12px, env(safe-area-inset-top));">
+      <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+        <button id="btnCancelWorkout" class="text-xs font-semibold text-rose-400 px-2.5 py-1.5 rounded-lg bg-rose-500/10">Cancelar</button>
+        <div class="text-center min-w-0">
+          <p id="activeTitle" class="text-sm font-extrabold text-white truncate">Treino A</p>
+          <p id="activeTimer" class="text-xs font-mono text-emerald-400">00:00</p>
+        </div>
+        <button id="btnFinishWorkout" class="text-xs font-bold text-white px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500">Concluir</button>
+      </div>
+
+      <!-- Barra de descanso -->
+      <div id="restTimerBar" class="hidden max-w-xl mx-auto mt-2.5 flex items-center justify-between bg-blue-600/20 border border-blue-500/40 rounded-xl px-3 py-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-blue-200">Descanso:</span>
+          <span id="restTimeDisplay" class="text-base font-mono font-extrabold text-white">01:15</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustRest(-15)" class="px-2 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">-15s</button>
+          <button onclick="adjustRest(15)" class="px-2 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">+15s</button>
+          <button onclick="stopRestTimer()" class="px-2.5 py-1 rounded-lg bg-blue-600 text-xs font-bold text-white">Pular</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="activeWorkoutBody" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 max-w-xl w-full mx-auto" style="padding-bottom: calc(36px + env(safe-area-inset-bottom));">
+    </div>
+  </div>
+
+  <!-- MODAL GUIA DE EXECUÇÃO CORRETA -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="modal-panel w-full max-w-lg bg-[#121826] border border-slate-700/80 rounded-3xl shadow-2xl">
+      <!-- Cabeçalho fixo do modal -->
+      <div class="px-5 pt-4 pb-3 border-b border-slate-800 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">Guia de Execução Correta</p>
+            <h3 id="modalExName" class="text-lg font-extrabold text-white leading-tight truncate mt-0.5">Exercício</h3>
+          </div>
+          <button onclick="closeGuideModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <!-- Abas internas -->
+        <div class="grid grid-cols-3 gap-1.5 mt-3 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <button id="mtab-anim" onclick="switchModalTab('anim')" class="py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Animação 2D</button>
+          <button id="mtab-video" onclick="switchModalTab('video')" class="py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Vídeo YouTube</button>
+          <button id="mtab-check" onclick="switchModalTab('check')" class="py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Checklist</button>
+        </div>
+      </div>
+
+      <!-- Corpo rolável do modal -->
+      <div class="modal-body-scroll px-5 pt-4 space-y-4">
+
+        <!-- SUB-ABA: ANIMAÇÃO 2D -->
+        <div id="mpanel-anim" class="space-y-3">
+          <div class="relative w-full h-[200px] sm:h-[220px] rounded-2xl bg-[#090d16] border border-slate-800 overflow-hidden">
+            <canvas id="animCanvas" class="w-full h-full block"></canvas>
+            <span id="animPhaseLabel" class="absolute top-2.5 left-2.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-900/85 border border-slate-700 text-emerald-300">
+              Execução Contínua
+            </span>
+          </div>
+
+          <!-- Controles de reprodução -->
+          <div class="flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl p-2">
+            <button id="btnAnimToggle" onclick="toggleAnimPlay()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5">
+              ⏸ Pausar
+            </button>
+            <div class="flex items-center gap-1">
+              <button onclick="setAnimSpeed(0.5)" data-speed="0.5" class="speed-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">0,5x Lenta</button>
+              <button onclick="setAnimSpeed(1)" data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold">1x</button>
+              <button onclick="setAnimSpeed(1.5)" data-speed="1.5" class="speed-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">1,5x</button>
+            </div>
+          </div>
+
+          <!-- Passo a passo -->
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Passo a passo (toque para pausar na pose)</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setAnimStep(0)" class="py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500 text-[11px] font-bold text-slate-200">1. Posição Inicial</button>
+              <button onclick="setAnimStep(1)" class="py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500 text-[11px] font-bold text-slate-200">2. Contração</button>
+              <button onclick="setAnimStep(2)" class="py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500 text-[11px] font-bold text-slate-200">3. Retorno</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">Aparelho na Academia</p>
+              <p id="modalMachineShort" class="text-xs font-semibold text-white mt-0.5 leading-snug"></p>
+            </div>
+            <button onclick="switchModalTab('video')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shrink-0">
+              ▶ Vídeo
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-ABA: VÍDEO YOUTUBE -->
+        <div id="mpanel-video" class="hidden space-y-3">
+          <a id="btnYoutubeSearch" href="#" target="_blank" rel="noopener noreferrer"
+             class="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <span>▶</span> Assistir execução real no YouTube
+          </a>
+
+          <div id="savedVideoContainer" class="hidden space-y-2">
+            <div class="w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800">
+              <iframe id="youtubeIframe" class="w-full h-full" src="" title="Execução do exercício"
+                frameborder="0"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen></iframe>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <a id="btnOpenSavedYoutube" href="#" target="_blank" rel="noopener noreferrer"
+                 class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white text-center">
+                Abrir vídeo salvo no app do YouTube ↗
+              </a>
+              <button onclick="removeSavedVideo()" class="py-2 px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">
+                Remover
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Salvar vídeo ou Shorts do YouTube
+            </label>
+            <div class="flex gap-2">
+              <input id="youtubeUrlInput" type="url" placeholder="Cole o link (youtube.com/watch ou shorts)"
+                     class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              <button onclick="saveYoutubeVideo()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shrink-0">
+                Salvar
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">O vídeo fica salvo neste exercício para suas próximas sessões.</p>
+          </div>
+        </div>
+
+        <!-- SUB-ABA: CHECKLIST -->
+        <div id="mpanel-check" class="hidden space-y-3">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">Aparelho / Equipamento</p>
+            <p id="checkMachine" class="text-sm font-bold text-white mt-1"></p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Regulagem da Máquina &amp; Postura</p>
+            <p id="checkSetup" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
+          </div>
+          <div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-3.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Proteção Articular (Joelho / Quadril / Ombro)</p>
+            <p id="checkCare" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-30 bg-[#0e1422]/95 backdrop-blur-md border-t border-slate-800">
+    <div class="max-w-xl mx-auto grid grid-cols-4 pt-2 px-2">
+      <button onclick="switchMainTab('train')" id="nav-train" class="nav-btn flex flex-col items-center gap-1 text-blue-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+        <span class="text-[10px] font-bold">Treinar</span>
+      </button>
+      <button onclick="switchMainTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-bold">Histórico</span>
+      </button>
+      <button onclick="switchMainTab('progress')" id="nav-progress" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span class="text-[10px] font-bold">Progresso</span>
+      </button>
+      <button onclick="switchMainTab('routines')" id="nav-routines" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-bold">Rotinas</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================
+    // 1. PWA MANIFEST + ÍCONE PNG DINÂMICO
+    // =========================================================
+    (function setupPWA() {
+      function makeIcon(size) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, size, size);
+        g.addColorStop(0, '#2563eb');
+        g.addColorStop(1, '#10b981');
+        ctx.fillStyle = '#0b0f19';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = g;
+        const r = size * 0.22;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(size * 0.08, size * 0.08, size * 0.84, size * 0.84, r);
+        } else {
+          ctx.rect(size * 0.08, size * 0.08, size * 0.84, size * 0.84);
+        }
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = size * 0.08;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.28, size * 0.5); ctx.lineTo(size * 0.72, size * 0.5);
+        ctx.moveTo(size * 0.30, size * 0.32); ctx.lineTo(size * 0.30, size * 0.68);
+        ctx.moveTo(size * 0.70, size * 0.32); ctx.lineTo(size * 0.70, size * 0.68);
+        ctx.moveTo(size * 0.20, size * 0.40); ctx.lineTo(size * 0.20, size * 0.60);
+        ctx.moveTo(size * 0.80, size * 0.40); ctx.lineTo(size * 0.80, size * 0.60);
+        ctx.stroke();
+        return c.toDataURL('image/png');
+      }
+      try {
+        const icon192 = makeIcon(192);
+        const icon512 = makeIcon(512);
+        const apple = document.createElement('link');
+        apple.rel = 'apple-touch-icon'; apple.href = icon192;
+        document.head.appendChild(apple);
+
+        const manifest = {
+          name: 'IronCare Treinos',
+          short_name: 'IronCare',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0b0f19',
+          theme_color: '#0b0f19',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    // =========================================================
+    // 2. DADOS PADRÃO (TREINOS A, B, C, D + AQUECIMENTO)
+    // =========================================================
+    const WARMUP_EXERCISES = [
+      {
+        id: 'w_cardio',
+        name: 'Bicicleta Ergométrica ou Caminhada Leve',
+        machine: 'Bicicleta Ergométrica / Esteira',
+        sets: 1, reps: '5 min',
+        anim: 'cardio',
+        setup: 'Ajuste o banco da bike na altura do quadril para que o joelho fique levemente flexionado no ponto mais baixo do pedal.',
+        care: 'Ritmo leve apenas para aquecer e lubrificar joelhos e quadris antes das cargas.'
+      },
+      {
+        id: 'w_rot',
+        name: 'Rotação Externa na Polia',
+        machine: 'Polia / Cross Over (Altura do Cotovelo)',
+        sets: 2, reps: '15',
+        anim: 'external_rotation',
+        setup: 'Fique de lado para a polia, cotovelo colado na costela em 90°. Puxe o cabo para fora girando o antebraço.',
+        care: 'Use carga bem leve. Essencial nos dias A, B e C para estabilizar e proteger o ombro direito.'
+      }
+    ];
+
+    const DEFAULT_ROUTINES = [
+      {
+        id: 'A', badge: 'Treino A', day: 'Segunda-feira', dayNums: [1],
+        title: 'Pernas (Estímulo 1) + Costas',
+        cardio: '25–30 min (Bike, Elíptico ou Esteira inclinada)',
+        exercises: [
+          {
+            id: 'a1', name: 'Cadeira Flexora', machine: 'Máquina Cadeira Flexora', sets: 3, reps: '12–15', anim: 'leg_curl',
+            setup: 'Alinhe o eixo da máquina com o joelho e trave o apoio superior firme sobre as coxas.',
+            care: 'Fazer primeiro aquece a articulação do joelho antes de empurrar carga no Leg Press.'
+          },
+          {
+            id: 'a2', name: 'Leg Press Horizontal', machine: 'Leg Press Horizontal', sets: 3, reps: '12–15', anim: 'leg_press',
+            setup: 'Apoie lombar e glúteos totalmente no banco. Posicione os pés um pouco mais altos na plataforma.',
+            care: 'Nunca estenda os joelhos 100% travando a articulação no final; mantenha leve flexão.'
+          },
+          {
+            id: 'a3', name: 'Cadeira Extensora', machine: 'Máquina Cadeira Extensora', sets: 3, reps: '12–15', anim: 'leg_ext',
+            setup: 'Ajuste o encosto para que o joelho fique rente à borda do banco e o rolo acima do tornozelo.',
+            care: 'Controle bem a descida (2–3 seg) sem dar trancos nos joelhos.'
+          },
+          {
+            id: 'a4', name: 'Panturrilha no Leg Press', machine: 'Leg Press Horizontal ou 45°', sets: 4, reps: '15–20', anim: 'calf',
+            setup: 'Apoie apenas a ponta dos pés na borda inferior da plataforma, com joelhos quase estendidos.',
+            care: 'Faça amplitude completa, alongando o calcanhar na volta sem dobrar o joelho.'
+          },
+          {
+            id: 'a5', name: 'Puxada Alta (Pulley Frente)', machine: 'Polia Alta / Pulley com Barra ou Triângulo', sets: 4, reps: '10–12', anim: 'lat_pulldown',
+            setup: 'Trave as coxas sob o apoio, peito aberto e puxe a barra em direção à parte superior do peito.',
+            care: 'Prefira pegada neutra (triângulo ou barra H) se a pegada aberta incomodar o ombro direito.'
+          },
+          {
+            id: 'a6', name: 'Pulldown na Polia', machine: 'Polia Alta com Barra Reta ou Corda', sets: 3, reps: '12–15', anim: 'pulldown',
+            setup: 'Incline levemente o tronco à frente e empurre a barra em arco até a linha das coxas.',
+            care: 'Mantenha os ombros longe das orelhas e foque em fechar as escápulas.'
+          }
+        ]
+      },
+      {
+        id: 'B', badge: 'Treino B', day: 'Quarta-feira', dayNums: [3],
+        title: 'Peito, Ombros, Tríceps + Core',
+        cardio: '25–30 min (Bike, Elíptico ou Esteira inclinada)',
+        exercises: [
+          {
+            id: 'b1', name: 'Supino Máquina (Sentado)', machine: 'Máquina Supino Vertical / Articulado', sets: 4, reps: '10–12', anim: 'chest_press',
+            setup: 'Ajuste o banco para que as pegadas fiquem alinhadas à linha média/inferior do peito.',
+            care: 'Mantenha escápulas encostadas e cotovelos levemente abaixo da linha dos ombros para proteger o ombro direito.'
+          },
+          {
+            id: 'b2', name: 'Crucifixo Máquina (Peck Deck)', machine: 'Máquina Peck Deck / Voador', sets: 3, reps: '12–15', anim: 'peck_deck',
+            setup: 'Ajuste o pino de amplitude para não deixar os braços passarem para trás da linha do peito.',
+            care: 'Evite hiperestender o ombro na abertura; foque em esmagar o peitoral no centro.'
+          },
+          {
+            id: 'b3', name: 'Elevação Lateral na Máquina', machine: 'Máquina Elevação Lateral (ou Polia Baixa)', sets: 3, reps: '12–15', anim: 'lat_raise',
+            setup: 'Encoste o peito ou as costas conforme a máquina e eleve os braços até a altura dos ombros.',
+            care: 'Não ultrapasse a linha dos ombros se houver desconforto no ombro direito.'
+          },
+          {
+            id: 'b4', name: 'Crucifixo Inverso na Máquina', machine: 'Máquina Peck Deck (Posição Invertida)', sets: 3, reps: '15', anim: 'rev_fly',
+            setup: 'Sente-se de frente para o encosto, peito apoiado e abra os braços para trás mantendo cotovelos suaves.',
+            care: 'Exercício-chave para postura de quem trabalha sentado e para aliviar o ombro direito.'
+          },
+          {
+            id: 'b5', name: 'Tríceps na Polia (Corda)', machine: 'Polia Alta com Corda', sets: 3, reps: '12–15', anim: 'triceps',
+            setup: 'Cotovelos fixos ao lado das costelas; estenda o antebraço abrindo levemente a corda no final.',
+            care: 'Evite balançar o tronco ou deixar os ombros subirem durante o movimento.'
+          },
+          {
+            id: 'b6', name: 'Abdominal na Máquina', machine: 'Máquina Abdominal Sentado', sets: 4, reps: '15', anim: 'ab_machine',
+            setup: 'Apoie as costas, segure as alças e enrole o tronco para frente soltando o ar na contração.',
+            care: 'Evita o desconforto de exercícios livres no chão; não puxe o pescoço com os braços.'
+          }
+        ]
+      },
+      {
+        id: 'C', badge: 'Treino C', day: 'Sexta-feira', dayNums: [5],
+        title: 'Costas (Remadas) + Bíceps + Core',
+        cardio: '25–30 min (Bike, Elíptico ou Esteira inclinada)',
+        exercises: [
+          {
+            id: 'c1', name: 'Remada Máquina (Apoio no Peito)', machine: 'Máquina Remada Sentada Articulada', sets: 4, reps: '10–12', anim: 'row',
+            setup: 'Apoie o peito firmemente na almofada e puxe as alças trazendo os cotovelos para trás.',
+            care: 'Remove sobrecarga da lombar e reproduz o estímulo protetor do remo para os ombros.'
+          },
+          {
+            id: 'c2', name: 'Remada Baixa na Polia (Triângulo)', machine: 'Polia Baixa com Triângulo', sets: 4, reps: '10–12', anim: 'row',
+            setup: 'Joelhos semiflexionados, coluna ereta e puxe o triângulo em direção ao umbigo.',
+            care: 'Evite arredondar a lombar; conduza o movimento juntando as escápulas.'
+          },
+          {
+            id: 'c3', name: 'Face Pull (Polia com Corda)', machine: 'Polia Alta/Média com Corda', sets: 3, reps: '15', anim: 'face_pull',
+            setup: 'Polia na altura do rosto; puxe a corda em direção à testa abrindo os cotovelos para os lados.',
+            care: 'Excelente para fortalecer manguito rotador e corrigir ombros caídos.'
+          },
+          {
+            id: 'c4', name: 'Rosca Bíceps na Máquina (Scott)', machine: 'Máquina Bíceps Scott', sets: 3, reps: '12', anim: 'biceps',
+            setup: 'Ajuste o banco para que as axilas encaixem no topo da almofada sem elevar os ombros.',
+            care: 'Apoio total dos braços evita compensação da lombar; controle a descida.'
+          },
+          {
+            id: 'c5', name: 'Rosca Martelo na Polia (Corda)', machine: 'Polia Baixa com Corda', sets: 3, reps: '12', anim: 'biceps',
+            setup: 'Segure a corda com pegada neutra (polegares para cima) e flexione os cotovelos mantendo-os fixos.',
+            care: 'Pegada neutra é mais confortável para punhos e cotovelos.'
+          },
+          {
+            id: 'c6', name: 'Abdominal na Polia Alta', machine: 'Polia Alta com Corda (Sentado ou Ajoelhado)', sets: 4, reps: '15', anim: 'ab_cable',
+            setup: 'Segure a corda ao lado da cabeça e flexione a coluna levando as costelas em direção ao quadril.',
+            care: 'Pode ser feito sentado em um banco se ajoelhar incomodar os joelhos.'
+          }
+        ]
+      },
+      {
+        id: 'D', badge: 'Treino D', day: 'Sábado ou Domingo', dayNums: [0, 6],
+        title: 'Pernas e Glúteos (Exclusivo)',
+        cardio: '25–30 min (Bike, Elíptico ou Esteira inclinada)',
+        exercises: [
+          {
+            id: 'd1', name: 'Cadeira Abdutora', machine: 'Máquina Cadeira Abdutora', sets: 4, reps: '15', anim: 'abductor',
+            setup: 'Sente-se firme, empurre as almofadas para fora com controle e segure 1 segundo aberto.',
+            care: 'Fortalece o glúteo médio, ajudando a estabilizar o quadril e aliviar o estresse no joelho.'
+          },
+          {
+            id: 'd2', name: 'Elevação Pélvica na Máquina', machine: 'Máquina Elevação Pélvica (Hip Thrust)', sets: 4, reps: '12–15', anim: 'hip_thrust',
+            setup: 'Apoie a região abaixo das escápulas no encosto, cinto bem ajustado no quadril e pés firmes.',
+            care: 'Alto recrutamento de glúteos com quase zero impacto sobre os joelhos.'
+          },
+          {
+            id: 'd3', name: 'Leg Press 45°', machine: 'Máquina Leg Press 45°', sets: 4, reps: '12', anim: 'leg_press',
+            setup: 'Pés mais altos e levemente afastados na plataforma; desça até onde o quadril não saia do banco.',
+            care: 'Posição mais alta dos pés transfere foco para glúteos/posteriores e poupa a patela.'
+          },
+          {
+            id: 'd4', name: 'Mesa Flexora (ou Cadeira)', machine: 'Máquina Mesa Flexora', sets: 4, reps: '12–15', anim: 'leg_curl',
+            setup: 'Quadril totalmente colado no banco; flexione os joelhos trazendo o rolo em direção aos glúteos.',
+            care: 'Evite levantar o bumbum do banco durante a puxada para proteger a lombar.'
+          },
+          {
+            id: 'd5', name: 'Cadeira Extensora', machine: 'Máquina Cadeira Extensora', sets: 3, reps: '12–15', anim: 'leg_ext',
+            setup: 'Joelhos alinhados ao eixo da máquina, movimento controlado na subida e descida.',
+            care: 'Carga moderada priorizando a contração da coxa sem desconforto patelar.'
+          },
+          {
+            id: 'd6', name: 'Panturrilha em Pé na Máquina', machine: 'Máquina Panturrilha em Pé (ou Sentada)', sets: 4, reps: '15–20', anim: 'calf',
+            setup: 'Apoie os ombros nas almofadas, desça bem o calcanhar e suba até contração máxima.',
+            care: 'Se o apoio nos ombros incomodar o ombro direito, faça na Panturrilha Sentada.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 3. ESTADO & LOCALSTORAGE
+    // =========================================================
+    const STORAGE_KEY = 'ironcare_treinos_v2';
+    function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            routines: parsed.routines || cloneObj(DEFAULT_ROUTINES),
+            history: parsed.history || [],
+            videos: parsed.videos || {},
+            defaultRest: parsed.defaultRest || 75
+          };
+        }
+      } catch (e) {}
+      return {
+        routines: cloneObj(DEFAULT_ROUTINES),
+        history: [],
+        videos: {},
+        defaultRest: 75
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getAllExercisesFlat() {
+      const list = [...WARMUP_EXERCISES];
+      state.routines.forEach(r => r.exercises.forEach(ex => list.push(ex)));
+      return list;
+    }
+
+    function findExerciseById(id) {
+      return getAllExercisesFlat().find(e => e.id === id);
+    }
+
+    function getLastPerformance(exId) {
+      for (const h of state.history) {
+        const found = h.exercises && h.exercises.find(e => e.id === exId);
+        if (found && found.sets && found.sets.length) {
+          const done = found.sets.filter(s => s.done && Number(s.weight) > 0);
+          if (done.length) {
+            const maxW = Math.max(...done.map(s => Number(s.weight)));
+            return `${maxW} kg`;
+          }
+        }
+      }
+      return null;
+    }
+
+    // =========================================================
+    // 4. RENDERIZAÇÃO PRINCIPAL
+    // =========================================================
+    function renderAll() {
+      renderTodayBanner();
+      renderStats();
+      renderWarmup();
+      renderRoutines();
+      renderHistory();
+      renderProgressOptions();
+      renderConfigSelects();
+    }
+
+    function renderTodayBanner() {
+      const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      const d = new Date().getDay();
+      document.getElementById('todayDayBadge').textContent = days[d];
+      const match = state.routines.find(r => r.dayNums && r.dayNums.includes(d));
+      const sugEl = document.getElementById('todaySuggestion');
+      const btn = document.getElementById('todayQuickStart');
+      if (match) {
+        sugEl.textContent = `${match.badge}: ${match.title}`;
+        btn.classList.remove('hidden');
+        btn.onclick = () => startWorkout(match.id);
+      } else {
+        sugEl.textContent = 'Dia de recuperação ativa ou caminhada leve';
+        btn.classList.add('hidden');
+      }
+    }
+
+    function renderStats() {
+      document.getElementById('statTotalWorkouts').textContent = state.history.length;
+      if (state.history.length > 0) {
+        const last = state.history[0];
+        document.getElementById('statLastSession').textContent = last.routineBadge + ' — ' + last.dateStr;
+        document.getElementById('statLastSub').textContent = `${last.durationMin} min • ${last.totalVolume} kg vol.`;
+      } else {
+        document.getElementById('statLastSession').textContent = 'Nenhum registro';
+        document.getElementById('statLastSub').textContent = 'Comece hoje!';
+      }
+    }
+
+    function renderWarmup() {
+      const el = document.getElementById('warmupList');
+      el.innerHTML = WARMUP_EXERCISES.map(w => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-2.5">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${w.name} <span class="text-amber-300 font-normal">(${w.sets}×${w.reps})</span></p>
+            <p class="text-[11px] text-slate-400 truncate">Aparelho: ${w.machine}</p>
+          </div>
+          <button onclick="openGuideModal('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 shrink-0">
+            Ver Execução
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderRoutines() {
+      const container = document.getElementById('routinesContainer');
+      container.innerHTML = state.routines.map(r => `
+        <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[11px] font-extrabold">${r.badge}</span>
+                <span class="text-xs text-slate-400 font-medium">${r.day}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white mt-1">${r.title}</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">${r.exercises.length} exercícios • ${r.cardio}</p>
+            </div>
+            <button onclick="startWorkout('${r.id}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shrink-0 shadow-lg shadow-blue-600/25">
+              Iniciar
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            ${r.exercises.map((ex, idx) => {
+              const lastW = getLastPerformance(ex.id);
+              return `
+                <div class="flex items-center justify-between gap-2 bg-slate-900/75 border border-slate-800/90 rounded-xl px-3 py-2.5">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-100 truncate">${idx + 1}. ${ex.name}</p>
+                    <p class="text-[11px] text-blue-300/90 truncate">Aparelho: ${ex.machine}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">
+                      ${ex.sets} séries × ${ex.reps} reps
+                      ${lastW ? `<span class="text-emerald-400 font-semibold ml-1.5">• Último: ${lastW}</span>` : ''}
+                    </p>
+                  </div>
+                  <button onclick="openGuideModal('${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 shrink-0">
+                    Ver Execução
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 5. TREINO ATIVO + CRONÔMETROS
+    // =========================================================
+    let activeSession = null;
+    let workoutInterval = null;
+    let restInterval = null;
+    let restRemaining = 0;
+
+    function startWorkout(routineId) {
+      const routine = state.routines.find(r => r.id === routineId);
+      if (!routine) return;
+
+      activeSession = {
+        routineId: routine.id,
+        routineBadge: routine.badge,
+        routineTitle: routine.title,
+        startTime: Date.now(),
+        cardioDone: false,
+        cardioType: 'Bicicleta Ergométrica',
+        cardioMin: 25,
+        exercises: routine.exercises.map(ex => {
+          const prevSets = getLastExerciseSets(ex.id);
+          const setsArr = [];
+          for (let i = 0; i < ex.sets; i++) {
+            setsArr.push({
+              weight: (prevSets && prevSets[i] && prevSets[i].weight !== undefined) ? prevSets[i].weight : '',
+              reps: (prevSets && prevSets[i] && prevSets[i].reps !== undefined) ? prevSets[i].reps : (parseInt(ex.reps) || 12),
+              done: false
+            });
+          }
+          return { id: ex.id, name: ex.name, machine: ex.machine, targetReps: ex.reps, sets: setsArr };
+        })
+      };
+
+      document.getElementById('activeTitle').textContent = `${routine.badge} — ${routine.title}`;
+      document.getElementById('activeWorkoutScreen').classList.remove('hidden');
+      renderActiveWorkoutBody();
+
+      clearInterval(workoutInterval);
+      workoutInterval = setInterval(() => {
+        const secs = Math.floor((Date.now() - activeSession.startTime) / 1000);
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        document.getElementById('activeTimer').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function getLastExerciseSets(exId) {
+      for (const h of state.history) {
+        const found = h.exercises && h.exercises.find(e => e.id === exId);
+        if (found) return found.sets;
+      }
+      return null;
+    }
+
+    function renderActiveWorkoutBody() {
+      const body = document.getElementById('activeWorkoutBody');
+      body.innerHTML = activeSession.exercises.map((ex, eIdx) => `
+        <div class="bg-[#121826] border border-slate-800 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-extrabold text-white truncate">${eIdx + 1}. ${ex.name}</p>
+              <p class="text-[11px] text-blue-300 truncate">${ex.machine}</p>
+            </div>
+            <button onclick="openGuideModal('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200 shrink-0">
+              Execução
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-400 px-1">
+            <span class="col-span-2">Série</span>
+            <span class="col-span-4">Carga (kg)</span>
+            <span class="col-span-4">Reps</span>
+            <span class="col-span-2 text-center">OK</span>
+          </div>
+
+          <div class="space-y-2">
+            ${ex.sets.map((s, sIdx) => `
+              <div class="grid grid-cols-12 gap-2 items-center ${s.done ? 'bg-emerald-500/10 border border-emerald-500/30' : 'bg-slate-900/70 border border-slate-800'} rounded-xl p-1.5 transition">
+                <span class="col-span-2 text-xs font-extrabold text-center text-slate-300">${sIdx + 1}</span>
+                <input type="number" inputmode="decimal" step="0.5" placeholder="kg" value="${s.weight}"
+                       onchange="updateSet(${eIdx}, ${sIdx}, 'weight', this.value)"
+                       class="col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-bold text-white text-center" />
+                <input type="number" inputmode="numeric" value="${s.reps}"
+                       onchange="updateSet(${eIdx}, ${sIdx}, 'reps', this.value)"
+                       class="col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-bold text-white text-center" />
+                <button onclick="toggleSetDone(${eIdx}, ${sIdx})"
+                        class="col-span-2 h-8 rounded-lg font-extrabold text-sm flex items-center justify-center ${s.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                  ✓
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-between pt-1">
+            <button onclick="addActiveSet(${eIdx})" class="text-[11px] font-bold text-blue-400">+ Adicionar série</button>
+            ${ex.sets.length > 1 ? `<button onclick="removeActiveSet(${eIdx})" class="text-[11px] font-bold text-slate-500">Remover última</button>` : ''}
+          </div>
+        </div>
+      `).join('') + `
+        <div class="bg-[#121826] border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Cardio Pós-Treino (Sem Impacto)</p>
+              <p class="text-[11px] text-slate-400">25 a 30 minutos em ritmo moderado</p>
+            </div>
+            <input type="checkbox" ${activeSession.cardioDone ? 'checked' : ''} onchange="activeSession.cardioDone = this.checked"
+                   class="w-5 h-5 accent-emerald-500 rounded" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="activeSession.cardioType = this.value" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+              <option ${activeSession.cardioType==='Bicicleta Ergométrica'?'selected':''}>Bicicleta Ergométrica</option>
+              <option ${activeSession.cardioType==='Elíptico (Transport)'?'selected':''}>Elíptico (Transport)</option>
+              <option ${activeSession.cardioType==='Esteira Inclinada'?'selected':''}>Esteira Inclinada</option>
+            </select>
+            <input type="number" value="${activeSession.cardioMin}" onchange="activeSession.cardioMin = Number(this.value)"
+                   class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" placeholder="Minutos" />
+          </div>
+        </div>
+      `;
+    }
+
+    function updateSet(eIdx, sIdx, field, val) {
+      activeSession.exercises[eIdx].sets[sIdx][field] = val;
+    }
+
+    function toggleSetDone(eIdx, sIdx) {
+      const s = activeSession.exercises[eIdx].sets[sIdx];
+      s.done = !s.done;
+      renderActiveWorkoutBody();
+      if (s.done) startRestTimer(state.defaultRest);
+    }
+
+    function addActiveSet(eIdx) {
+      const sets = activeSession.exercises[eIdx].sets;
+      const last = sets[sets.length - 1] || { weight: '', reps: 12 };
+      sets.push({ weight: last.weight, reps: last.reps, done: false });
+      renderActiveWorkoutBody();
+    }
+
+    function removeActiveSet(eIdx) {
+      if (activeSession.exercises[eIdx].sets.length > 1) {
+        activeSession.exercises[eIdx].sets.pop();
+        renderActiveWorkoutBody();
+      }
+    }
+
+    function startRestTimer(seconds) {
+      clearInterval(restInterval);
+      restRemaining = seconds;
+      document.getElementById('restTimerBar').classList.remove('hidden');
+      updateRestDisplay();
+      restInterval = setInterval(() => {
+        restRemaining--;
+        if (restRemaining <= 0) {
+          stopRestTimer();
+          if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+        } else {
+          updateRestDisplay();
+        }
+      }, 1000);
+    }
+
+    function adjustRest(delta) {
+      restRemaining = Math.max(5, restRemaining + delta);
+      updateRestDisplay();
+    }
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      document.getElementById('restTimerBar').classList.add('hidden');
+    }
+
+    function updateRestDisplay() {
+      const m = String(Math.floor(restRemaining / 60)).padStart(2, '0');
+      const s = String(restRemaining % 60).padStart(2, '0');
+      document.getElementById('restTimeDisplay').textContent = `${m}:${s}`;
+    }
+
+    document.getElementById('btnCancelWorkout').onclick = () => {
+      if (confirm('Deseja cancelar este treino sem salvar?')) {
+        clearInterval(workoutInterval);
+        stopRestTimer();
+        activeSession = null;
+        document.getElementById('activeWorkoutScreen').classList.add('hidden');
+      }
+    };
+
+    document.getElementById('btnFinishWorkout').onclick = () => {
+      clearInterval(workoutInterval);
+      stopRestTimer();
+      const durationMin = Math.max(1, Math.round((Date.now() - activeSession.startTime) / 60000));
+      let totalVolume = 0;
+      activeSession.exercises.forEach(ex => {
+        ex.sets.forEach(s => {
+          if (s.done) totalVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+        });
+      });
+
+      const now = new Date();
+      state.history.unshift({
+        id: 'h_' + Date.now(),
+        dateIso: now.toISOString(),
+        dateStr: now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }),
+        routineId: activeSession.routineId,
+        routineBadge: activeSession.routineBadge,
+        routineTitle: activeSession.routineTitle,
+        durationMin,
+        totalVolume: Math.round(totalVolume),
+        cardio: activeSession.cardioDone ? `${activeSession.cardioType} (${activeSession.cardioMin} min)` : null,
+        exercises: activeSession.exercises
+      });
+
+      saveState();
+      activeSession = null;
+      document.getElementById('activeWorkoutScreen').classList.add('hidden');
+      renderAll();
+      switchMainTab('history');
+    };
+
+    // =========================================================
+    // 6. HISTÓRICO & PROGRESSO
+    // =========================================================
+    function renderHistory() {
+      document.getElementById('historyCount').textContent = `${state.history.length} sessões`;
+      const el = document.getElementById('historyList');
+      if (!state.history.length) {
+        el.innerHTML = `<div class="bg-[#121826] border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">Nenhum treino registrado ainda. Conclua seu primeiro treino para acompanhar seu histórico aqui.</div>`;
+        return;
+      }
+      el.innerHTML = state.history.map((h, idx) => `
+        <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">${h.routineBadge}</span>
+                <span class="text-xs text-slate-400">${h.dateStr} • ${h.durationMin} min</span>
+              </div>
+              <p class="text-sm font-bold text-white mt-1">${h.routineTitle}</p>
+            </div>
+            <button onclick="deleteHistory(${idx})" class="text-[11px] text-rose-400 px-2 py-1 rounded-lg bg-rose-500/10">Excluir</button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-blue-300 font-semibold">Volume: ${h.totalVolume} kg</span>
+            ${h.cardio ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-emerald-300 font-semibold">Cardio: ${h.cardio}</span>` : ''}
+          </div>
+          <details class="pt-1">
+            <summary class="text-xs font-semibold text-slate-400 cursor-pointer">Ver séries registradas</summary>
+            <div class="mt-2 space-y-1.5 text-xs text-slate-300">
+              ${h.exercises.map(ex => {
+                const doneSets = ex.sets.filter(s => s.done).map(s => `${s.weight || 0}kg×${s.reps}`).join(', ');
+                return `<div class="bg-slate-900/70 rounded-lg px-2.5 py-1.5"><span class="font-bold text-white">${ex.name}:</span> ${doneSets || 'Sem séries marcadas'}</div>`;
+              }).join('')}
+            </div>
+          </details>
+        </div>
+      `).join('');
+    }
+
+    function deleteHistory(idx) {
+      if (confirm('Excluir este registro do histórico?')) {
+        state.history.splice(idx, 1);
+        saveState();
+        renderAll();
+      }
+    }
+
+    function renderProgressOptions() {
+      const sel = document.getElementById('progressExerciseSelect');
+      const allEx = [];
+      state.routines.forEach(r => r.exercises.forEach(e => allEx.push({ id: e.id, label: `${r.badge} — ${e.name}` })));
+      const prev = sel.value;
+      sel.innerHTML = allEx.map(e => `<option value="${e.id}">${e.label}</option>`).join('');
+      if (prev && allEx.some(e => e.id === prev)) sel.value = prev;
+      sel.onchange = renderProgressChart;
+      renderProgressChart();
+    }
+
+    function renderProgressChart() {
+      const exId = document.getElementById('progressExerciseSelect').value;
+      const points = [];
+      [...state.history].reverse().forEach(h => {
+        const found = h.exercises && h.exercises.find(e => e.id === exId);
+        if (found) {
+          const weights = found.sets.filter(s => s.done && Number(s.weight) > 0).map(s => Number(s.weight));
+          if (weights.length) points.push({ date: h.dateStr, maxW: Math.max(...weights) });
+        }
+      });
+
+      const canvas = document.getElementById('progressChart');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(260, rect.width) * dpr;
+      canvas.height = Math.max(180, rect.height) * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = Math.max(260, rect.width);
+      const h = Math.max(180, rect.height);
+      ctx.clearRect(0, 0, w, h);
+
+      const summary = document.getElementById('progressSummary');
+      if (!points.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Registre cargas neste exercício para ver o gráfico.', w / 2, h / 2);
+        summary.innerHTML = '';
+        return;
+      }
+
+      const maxVal = Math.max(...points.map(p => p.maxW)) * 1.15;
+      const minVal = Math.max(0, Math.min(...points.map(p => p.maxW)) * 0.85);
+      const pad = 28;
+      const plotW = w - pad * 2;
+      const plotH = h - pad * 2;
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.15)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = pad + (plotH / 3) * i;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      points.forEach((p, i) => {
+        const x = points.length === 1 ? w / 2 : pad + (plotW / (points.length - 1)) * i;
+        const y = pad + plotH - ((p.maxW - minVal) / (maxVal - minVal || 1)) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      points.forEach((p, i) => {
+        const x = points.length === 1 ? w / 2 : pad + (plotW / (points.length - 1)) * i;
+        const y = pad + plotH - ((p.maxW - minVal) / (maxVal - minVal || 1)) * plotH;
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.maxW + 'kg', x, y - 9);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '9px sans-serif';
+        ctx.fillText(p.date, x, h - 8);
+      });
+
+      const best = Math.max(...points.map(p => p.maxW));
+      const latest = points[points.length - 1].maxW;
+      summary.innerHTML = `
+        <div class="bg-slate-900 rounded-xl p-2"><p class="text-[10px] text-slate-400">Recorde</p><p class="text-sm font-extrabold text-emerald-400">${best} kg</p></div>
+        <div class="bg-slate-900 rounded-xl p-2"><p class="text-[10px] text-slate-400">Última</p><p class="text-sm font-extrabold text-white">${latest} kg</p></div>
+        <div class="bg-slate-900 rounded-xl p-2"><p class="text-[10px] text-slate-400">Sessões</p><p class="text-sm font-extrabold text-blue-400">${points.length}</p></div>
+      `;
+    }
+
+    // =========================================================
+    // 7. CONFIGURAÇÕES & BACKUP
+    // =========================================================
+    function renderConfigSelects() {
+      document.getElementById('defaultRestSelect').value = String(state.defaultRest);
+      document.getElementById('addRoutineSelect').innerHTML = state.routines
+        .map(r => `<option value="${r.id}">${r.badge} — ${r.title}</option>`).join('');
+    }
+
+    document.getElementById('defaultRestSelect').onchange = e => {
+      state.defaultRest = Number(e.target.value);
+      saveState();
+    };
+
+    document.getElementById('btnAddExercise').onclick = () => {
+      const rId = document.getElementById('addRoutineSelect').value;
+      const name = document.getElementById('addExName').value.trim();
+      const machine = document.getElementById('addExMachine').value.trim() || 'Máquina / Polia';
+      const sets = Math.max(1, Number(document.getElementById('addExSets').value) || 3);
+      const reps = document.getElementById('addExReps').value.trim() || '12-15';
+      if (!name) return alert('Informe o nome do exercício.');
+      const r = state.routines.find(x => x.id === rId);
+      r.exercises.push({
+        id: 'custom_' + Date.now(), name, machine, sets, reps, anim: 'row',
+        setup: 'Ajuste o banco e o apoio da máquina conforme a sua altura antes de iniciar.',
+        care: 'Mantenha postura controlada e interrompa se sentir pontada articular.'
+      });
+      saveState();
+      document.getElementById('addExName').value = '';
+      document.getElementById('addExMachine').value = '';
+      renderAll();
+      alert('Exercício adicionado com sucesso!');
+    };
+
+    document.getElementById('btnExportBackup').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ironcare-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    };
+
+    document.getElementById('inputImportBackup').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.routines) {
+            state = parsed;
+            saveState();
+            renderAll();
+            alert('Backup importado com sucesso!');
+          }
+        } catch (err) { alert('Arquivo JSON inválido.'); }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('btnResetAll').onclick = () => {
+      if (confirm('Restaurar as rotinas padrão A, B, C e D? (Seu histórico será mantido)')) {
+        state.routines = cloneObj(DEFAULT_ROUTINES);
+        saveState();
+        renderAll();
+      }
+    };
+
+    // =========================================================
+    // 8. MODAL DE EXECUÇÃO + MOTOR 2D ANATÔMICO + YOUTUBE
+    // =========================================================
+    let currentModalEx = null;
+    let animPlaying = true;
+    let animSpeed = 1;
+    let animPhase = 0;
+    let animRaf = null;
+    let lastTs = 0;
+
+    function openGuideModal(exId) {
+      const ex = findExerciseById(exId);
+      if (!ex) return;
+      currentModalEx = ex;
+      document.getElementById('modalExName').textContent = ex.name;
+      document.getElementById('modalMachineShort').textContent = ex.machine;
+      document.getElementById('checkMachine').textContent = ex.machine;
+      document.getElementById('checkSetup').textContent = ex.setup;
+      document.getElementById('checkCare').textContent = ex.care;
+
+      const query = encodeURIComponent(`como fazer ${ex.name} ${ex.machine} execução correta`);
+      document.getElementById('btnYoutubeSearch').href = `https://www.youtube.com/results?search_query=${query}`;
+
+      renderSavedVideo();
+      switchModalTab('anim');
+      document.getElementById('guideModal').classList.remove('hidden');
+
+      animPlaying = true;
+      animPhase = 0;
+      document.getElementById('btnAnimToggle').textContent = '⏸ Pausar';
+      document.getElementById('animPhaseLabel').textContent = 'Execução Contínua';
+      startAnimLoop();
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.add('hidden');
+      cancelAnimationFrame(animRaf);
+      document.getElementById('youtubeIframe').src = '';
+    }
+
+    function switchModalTab(tab) {
+      ['anim', 'video', 'check'].forEach(t => {
+        document.getElementById('mpanel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('mtab-' + t);
+        btn.className = t === tab
+          ? 'py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+          : 'py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+      if (tab === 'anim') startAnimLoop();
+    }
+
+    function toggleAnimPlay() {
+      animPlaying = !animPlaying;
+      document.getElementById('btnAnimToggle').textContent = animPlaying ? '⏸ Pausar' : '▶ Reproduzir';
+      if (animPlaying) {
+        document.getElementById('animPhaseLabel').textContent = 'Execução Contínua';
+        lastTs = performance.now();
+        startAnimLoop();
+      }
+    }
+
+    function setAnimSpeed(spd) {
+      animSpeed = spd;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        const active = Number(b.dataset.speed) === spd;
+        b.className = active
+          ? 'speed-btn px-2.5 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold'
+          : 'speed-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold';
+      });
+    }
+
+    function setAnimStep(step) {
+      animPlaying = false;
+      document.getElementById('btnAnimToggle').textContent = '▶ Reproduzir';
+      const labels = ['1. Posição Inicial', '2. Contração Máxima', '3. Retorno Controlado'];
+      const phases = [0.05, 0.5, 0.82];
+      animPhase = phases[step];
+      document.getElementById('animPhaseLabel').textContent = labels[step];
+      drawCurrentFrame();
+    }
+
+    function startAnimLoop() {
+      cancelAnimationFrame(animRaf);
+      lastTs = performance.now();
+      function tick(ts) {
+        if (!document.getElementById('guideModal').classList.contains('hidden')) {
+          if (animPlaying) {
+            const dt = (ts - lastTs) / 1000;
+            animPhase = (animPhase + dt * 0.42 * animSpeed) % 1;
+          }
+          lastTs = ts;
+          drawCurrentFrame();
+          if (animPlaying) animRaf = requestAnimationFrame(tick);
+        }
+      }
+      animRaf = requestAnimationFrame(tick);
+    }
+
+    function drawCurrentFrame() {
+      if (!currentModalEx) return;
+      const canvas = document.getElementById('animCanvas');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(51,65,85,0.22)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const t = 0.5 - 0.5 * Math.cos(animPhase * Math.PI * 2);
+      const cx = w / 2, cy = h / 2 + 12;
+
+      function limb(x1, y1, x2, y2, color = '#e2e8f0', width = 9, glow = false) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        if (glow) {
+          ctx.shadowColor = '#34d399';
+          ctx.shadowBlur = 14 * (0.4 + t * 0.8);
+        }
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.restore();
+      }
+      function joint(x, y, r = 5, color = '#38bdf8') {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      function arrow(x1, y1, x2, y2) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.fillStyle = '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 8 * Math.cos(ang - 0.5), y2 - 8 * Math.sin(ang - 0.5));
+        ctx.lineTo(x2 - 8 * Math.cos(ang + 0.5), y2 - 8 * Math.sin(ang + 0.5));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      const type = currentModalEx.anim || 'row';
+      const activeCol = `rgb(${Math.round(52 + 40 * t)}, ${Math.round(211 + 25 * t)}, ${Math.round(153 + 20 * t)})`;
+
+      if (type === 'external_rotation') {
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+        const ang = -0.35 + t * 1.15;
+        const hx = cx + 22 + Math.cos(ang) * 52;
+        const hy = cy - 4 + Math.sin(ang) * 52;
+        ctx.beginPath(); ctx.moveTo(cx - 110, cy - 8); ctx.lineTo(hx, hy); ctx.stroke();
+        limb(cx - 22, cy - 4, cx + 22, cy - 4, '#cbd5e1', 12);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, cy - 14, 13, 0, Math.PI * 2); ctx.fill();
+        limb(cx + 22, cy - 4, hx, hy, activeCol, 9, true);
+        joint(cx + 22, cy - 4, 6, '#34d399'); joint(hx, hy, 5, '#3b82f6');
+        arrow(cx + 58, cy - 34, cx + 82, cy + 4);
+      } else if (type === 'leg_press') {
+        limb(cx - 85, cy + 20, cx - 25, cy + 20, '#334155', 10);
+        limb(cx - 85, cy + 20, cx - 100, cy - 22, '#334155', 10);
+        const push = t * 44;
+        const hipX = cx - 42, hipY = cy + 12;
+        const footX = cx + 28 + push, footY = cy - 18 - push * 0.2;
+        const kneeX = (hipX + footX) / 2 - 4, kneeY = cy - 28 + t * 18;
+        limb(hipX, hipY, cx - 82, cy - 20, '#cbd5e1', 11);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 90, cy - 34, 11, 0, Math.PI * 2); ctx.fill();
+        limb(hipX, hipY, kneeX, kneeY, activeCol, 11, true);
+        limb(kneeX, kneeY, footX, footY, '#e2e8f0', 9);
+        limb(footX + 6, footY - 26, footX + 6, footY + 22, '#475569', 8);
+        joint(hipX, hipY); joint(kneeX, kneeY);
+        arrow(cx + 22, cy - 52, cx + 62, cy - 60);
+      } else if (type === 'leg_curl' || type === 'leg_ext') {
+        limb(cx - 65, cy + 12, cx + 5, cy + 12, '#334155', 10);
+        limb(cx - 65, cy + 12, cx - 72, cy - 42, '#334155', 10);
+        limb(cx - 56, cy + 2, cx - 60, cy - 38, '#cbd5e1', 11);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 62, cy - 52, 11, 0, Math.PI * 2); ctx.fill();
+        limb(cx - 56, cy + 2, cx + 2, cy + 2, activeCol, 11, true);
+        const ang = type === 'leg_ext' ? (Math.PI / 2 - t * 1.35) : (0.15 + t * 1.45);
+        const fx = cx + 2 + Math.cos(ang) * 52;
+        const fy = cy + 2 + Math.sin(ang) * 52;
+        limb(cx + 2, cy + 2, fx, fy, '#e2e8f0', 9);
+        joint(cx + 2, cy + 2); joint(fx, fy, 7, '#f59e0b');
+        arrow(cx + 62, type === 'leg_ext' ? cy + 36 : cy - 10, cx + 62, type === 'leg_ext' ? cy - 12 : cy + 38);
+      } else if (type === 'lat_pulldown' || type === 'pulldown' || type === 'ab_cable') {
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+        const barY = cy - 68 + t * 52;
+        ctx.beginPath(); ctx.moveTo(cx, 12); ctx.lineTo(cx, barY); ctx.stroke();
+        limb(cx - 28, barY, cx + 28, barY, '#94a3b8', 5);
+        limb(cx, cy + 36, cx, cy - 12, activeCol, 13, true);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, cy - 28, 11, 0, Math.PI * 2); ctx.fill();
+        const elbY = cy - 12 + t * 24;
+        limb(cx - 8, cy - 10, cx - 34, elbY, '#e2e8f0', 8);
+        limb(cx - 34, elbY, cx - 24, barY, '#e2e8f0', 7);
+        limb(cx + 8, cy - 10, cx + 34, elbY, '#e2e8f0', 8);
+        limb(cx + 34, elbY, cx + 24, barY, '#e2e8f0', 7);
+        arrow(cx + 62, cy - 52, cx + 62, cy - 6);
+      } else if (type === 'chest_press' || type === 'peck_deck' || type === 'row' || type === 'face_pull') {
+        const isPull = (type === 'row' || type === 'face_pull');
+        limb(cx - 48, cy + 38, cx - 48, cy - 44, '#334155', 10);
+        limb(cx - 38, cy + 28, cx - 38, cy - 18, activeCol, 12, true);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 38, cy - 34, 11, 0, Math.PI * 2); ctx.fill();
+        const reach = isPull ? (58 - t * 42) : (16 + t * 44);
+        const hx = cx - 38 + reach;
+        const hy = cy - 14;
+        limb(cx - 34, cy - 14, hx, hy, '#e2e8f0', 9);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(cx + 92, hy); ctx.stroke();
+        joint(hx, hy, 6, '#38bdf8');
+        arrow(isPull ? cx + 52 : cx + 10, cy - 44, isPull ? cx + 6 : cx + 56, cy - 44);
+      } else if (type === 'hip_thrust') {
+        limb(cx - 72, cy + 38, cx - 42, cy - 6, '#334155', 12);
+        const hipY = cy + 24 - t * 34;
+        limb(cx - 50, cy - 4, cx, hipY, activeCol, 12, true);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 62, cy - 16, 11, 0, Math.PI * 2); ctx.fill();
+        limb(cx, hipY, cx + 48, cy - 4, activeCol, 11, true);
+        limb(cx + 48, cy - 4, cx + 50, cy + 44, '#e2e8f0', 9);
+        joint(cx, hipY, 7, '#f59e0b');
+        arrow(cx, cy + 38, cx, cy - 28);
+      } else {
+        limb(cx, cy + 36, cx, cy - 14, '#cbd5e1', 12);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, cy - 30, 11, 0, Math.PI * 2); ctx.fill();
+        const ang = 1.15 - t * 1.15;
+        const lx = cx - Math.cos(ang) * 52, ly = cy - 10 + Math.sin(ang) * 44;
+        const rx = cx + Math.cos(ang) * 52, ry = cy - 10 + Math.sin(ang) * 44;
+        limb(cx - 6, cy - 10, lx, ly, activeCol, 9, true);
+        limb(cx + 6, cy - 10, rx, ry, activeCol, 9, true);
+        joint(lx, ly, 5, '#3b82f6'); joint(rx, ry, 5, '#3b82f6');
+        arrow(cx + 68, cy + 24, cx + 68, cy - 20);
+      }
+    }
+
+    // YouTube helpers (com proteção contra Erro 153)
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function renderSavedVideo() {
+      const box = document.getElementById('savedVideoContainer');
+      const iframe = document.getElementById('youtubeIframe');
+      const openBtn = document.getElementById('btnOpenSavedYoutube');
+      const input = document.getElementById('youtubeUrlInput');
+      const savedId = state.videos[currentModalEx.id];
+      if (savedId) {
+        box.classList.remove('hidden');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${savedId}?rel=0&modestbranding=1&playsinline=1`;
+        openBtn.href = `https://www.youtube.com/watch?v=${savedId}`;
+        input.value = `https://youtu.be/${savedId}`;
+      } else {
+        box.classList.add('hidden');
+        iframe.src = '';
+        input.value = '';
+      }
+    }
+
+    function saveYoutubeVideo() {
+      const val = document.getElementById('youtubeUrlInput').value.trim();
+      const vid = extractYoutubeId(val);
+      if (!vid) return alert('Link inválido. Cole um link do YouTube ou YouTube Shorts.');
+      state.videos[currentModalEx.id] = vid;
+      saveState();
+      renderSavedVideo();
+    }
+
+    function removeSavedVideo() {
+      delete state.videos[currentModalEx.id];
+      saveState();
+      renderSavedVideo();
+    }
+
+    // =========================================================
+    // 9. NAVEGAÇÃO ENTRE ABAS
+    // =========================================================
+    function switchMainTab(tab) {
+      ['train', 'history', 'progress', 'routines'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById('nav-' + t);
+        nav.classList.toggle('text-blue-400', t === tab);
+        nav.classList.toggle('text-slate-400', t !== tab);
+      });
+      if (tab === 'progress') setTimeout(renderProgressChart, 60);
+    }
+
+    // Inicialização
+    renderAll();
+  </script>
+</body>
+</html>
