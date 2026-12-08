@@ -1,0 +1,2492 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>IronCare Treinos — Personal & Registro</title>
+
+    <!-- Meta tags PWA -->
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="IronCare Treinos">
+    <meta name="description" content="Aplicativo PWA de treinos de academia com animações anatômicas interativas, vídeos do YouTube e proteção articular.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M16 26h6v12h-6zM42 26h6v12h-6zM22 30h20v4H22zM11 29h5v6h-5zM48 29h5v6h-5z' fill='%23ffffff'/%3E%3C/svg%3E">
+
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        surface: {
+                            950: '#09090b',
+                            900: '#111114',
+                            800: '#18181b',
+                            700: '#27272a',
+                            600: '#3f3f46',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+        .nav-safe { padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px)); }
+        .modal-scroll-area {
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+        }
+    </style>
+</head>
+<body class="bg-surface-950 text-zinc-100 min-h-[100dvh] selection:bg-blue-500/30">
+
+    <!-- Container Principal Mobile-First -->
+    <div id="app" class="max-w-xl mx-auto min-h-[100dvh] flex flex-col relative bg-surface-950 shadow-2xl border-x border-zinc-900/80">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-600/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight leading-tight text-white">IronCare Treinos</h1>
+                    <p class="text-[11px] text-zinc-400 font-medium">Definição &amp; Proteção Articular</p>
+                </div>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-900 border border-zinc-800 text-emerald-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Salvo no dispositivo</span>
+            </span>
+        </header>
+
+        <!-- Banner Flutuante de Treino Ativo (quando minimizado) -->
+        <div id="active-banner" class="hidden sticky top-[61px] z-20 mx-3 mt-2 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl p-3 shadow-lg shadow-blue-900/30 flex items-center justify-between cursor-pointer" onclick="openActiveWorkoutView()">
+            <div class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-ping"></span>
+                <div>
+                    <p class="text-xs font-bold text-white leading-tight" id="banner-workout-title">Treino em andamento</p>
+                    <p class="text-[11px] text-blue-100" id="banner-workout-timer">00:00 • Toque para voltar</p>
+                </div>
+            </div>
+            <span class="px-3 py-1 bg-white/15 hover:bg-white/25 rounded-lg text-xs font-semibold text-white">Abrir</span>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <main id="main-content" class="flex-1 px-4 pt-4 pb-safe space-y-4"></main>
+
+        <!-- Barra de Navegação Inferior Fixa -->
+        <nav class="fixed bottom-0 left-0 right-0 z-30 bg-surface-900/95 backdrop-blur-lg border-t border-zinc-800/90 nav-safe">
+            <div class="max-w-xl mx-auto grid grid-cols-4 h-16">
+                <button onclick="switchTab('treinar')" id="nav-treinar" class="nav-btn flex flex-col items-center justify-center gap-1 text-blue-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
+                    </svg>
+                    <span class="text-[11px] font-semibold">Treinar</span>
+                </button>
+                <button onclick="switchTab('historico')" id="nav-historico" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-[11px] font-medium">Histórico</span>
+                </button>
+                <button onclick="switchTab('progresso')" id="nav-progresso" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                    <span class="text-[11px] font-medium">Progresso</span>
+                </button>
+                <button onclick="switchTab('rotinas')" id="nav-rotinas" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span class="text-[11px] font-medium">Rotinas</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Tela Fullscreen de Treino Ativo -->
+    <div id="active-workout-overlay" class="hidden fixed inset-0 z-40 h-[100dvh] bg-surface-950 flex flex-col max-w-xl mx-auto border-x border-zinc-900">
+        <div class="bg-surface-900 border-b border-zinc-800 px-4 py-3 flex items-center justify-between shrink-0">
+            <button onclick="minimizeActiveWorkout()" class="p-2 -ml-2 text-zinc-400 hover:text-white rounded-xl hover:bg-zinc-800 transition-colors" title="Minimizar">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div class="text-center">
+                <h2 id="active-title" class="text-sm font-bold text-white">Treino A</h2>
+                <p id="active-timer" class="text-xs font-mono text-blue-400 font-semibold">00:00</p>
+            </div>
+            <button onclick="confirmFinishWorkout()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-900/30 transition-colors">
+                Finalizar
+            </button>
+        </div>
+
+        <!-- Timer de Descanso Integrado -->
+        <div id="rest-timer-bar" class="hidden bg-surface-800 border-b border-zinc-700/80 px-4 py-2.5 shrink-0">
+            <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                    <span class="text-xs font-semibold text-zinc-300">Descanso</span>
+                    <span id="rest-countdown" class="text-base font-mono font-bold text-blue-400">01:15</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="adjustRestTimer(-15)" class="px-2.5 py-1 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-[11px] font-semibold text-zinc-200">-15s</button>
+                    <button onclick="adjustRestTimer(15)" class="px-2.5 py-1 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-[11px] font-semibold text-zinc-200">+15s</button>
+                    <button onclick="stopRestTimer()" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-[11px] font-semibold text-blue-300">Pular</button>
+                </div>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+                <div id="rest-progress" class="h-full bg-blue-500 transition-all duration-1000 ease-linear" style="width: 100%"></div>
+            </div>
+        </div>
+
+        <!-- Corpo do Treino Ativo -->
+        <div id="active-workout-body" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-24"></div>
+    </div>
+
+    <!-- Modal: Ver Execução (Canvas Anatômico + YouTube + Checklist) -->
+    <div id="execution-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-surface-900 border border-zinc-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+            <!-- Header Modal -->
+            <div class="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between shrink-0">
+                <div class="min-w-0 pr-2">
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-blue-400">Guia de Execução Correta</span>
+                    <h3 id="exec-title" class="text-base font-bold text-white leading-tight truncate mt-0.5">Exercício</h3>
+                </div>
+                <button onclick="closeExecutionModal()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Abas Internas do Modal -->
+            <div class="grid grid-cols-3 gap-1 p-2 bg-surface-950 border-b border-zinc-800 shrink-0">
+                <button onclick="switchExecTab('anim')" id="exec-tab-anim" class="py-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition-colors">Animação 2D</button>
+                <button onclick="switchExecTab('video')" id="exec-tab-video" class="py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-colors">Vídeo YouTube</button>
+                <button onclick="switchExecTab('guide')" id="exec-tab-guide" class="py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-colors">Checklist</button>
+            </div>
+
+            <!-- Conteúdo Rolável -->
+            <div id="exec-body" class="flex-1 min-h-0 p-4 overflow-y-auto modal-scroll-area space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Modal Genérico (Confirmações e Edição) -->
+    <div id="dialog-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden rounded-2xl shadow-2xl">
+            <div class="px-5 pt-5 pb-3 shrink-0">
+                <h3 id="dialog-title" class="text-lg font-bold text-white">Título</h3>
+            </div>
+            <div id="dialog-body" class="flex-1 min-h-0 overflow-y-auto modal-scroll-area px-5 text-sm text-zinc-300 space-y-3"></div>
+            <div id="dialog-actions" class="px-5 py-3.5 border-t border-zinc-800/80 flex items-center justify-end gap-2 shrink-0"></div>
+        </div>
+    </div>
+
+    <!-- Modal Genérico (Confirmações e Edição) -->
+    <div id="dialog-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-900 border border-zinc-800 w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
+            <h3 id="dialog-title" class="text-lg font-bold text-white">Título</h3>
+            <div id="dialog-body" class="text-sm text-zinc-300 space-y-3"></div>
+            <div id="dialog-actions" class="flex items-center justify-end gap-2 pt-2"></div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-xl flex items-center gap-2 transition-all">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span id="toast-msg">Salvo com sucesso!</span>
+    </div>
+
+    <!-- Input oculto para importar JSON -->
+    <input type="file" id="import-json-input" accept="application/json" class="hidden" onchange="handleImportJSON(event)">
+
+    <script>
+        // =========================================================================
+        // 0. MANIFEST PWA INLINE + ÍCONE PNG GERADO EM CANVAS (ANDROID & IOS)
+        // =========================================================================
+        (function injectManifest() {
+            function createPngIcon(size) {
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                const ctx = c.getContext('2d');
+                const r = size * 0.22;
+
+                // Fundo gradiente azul
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#2563eb');
+                grad.addColorStop(1, '#4f46e5');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, size, size, r);
+                ctx.fill();
+
+                // Halter central nítido
+                ctx.fillStyle = '#ffffff';
+                const u = size / 512;
+                ctx.fillRect(128 * u, 208 * u, 48 * u, 96 * u);
+                ctx.fillRect(336 * u, 208 * u, 48 * u, 96 * u);
+                ctx.fillRect(176 * u, 240 * u, 160 * u, 32 * u);
+                ctx.fillRect(88 * u, 232 * u, 40 * u, 48 * u);
+                ctx.fillRect(384 * u, 232 * u, 40 * u, 48 * u);
+
+                return c.toDataURL('image/png');
+            }
+
+            const icon192 = createPngIcon(192);
+            const icon512 = createPngIcon(512);
+
+            // Apple Touch Icon para iOS
+            const appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            appleIcon.href = icon192;
+            document.head.appendChild(appleIcon);
+
+            const manifest = {
+                name: 'IronCare Treinos',
+                short_name: 'IronCare',
+                description: 'Personal trainer e registro de treinos com proteção articular.',
+                start_url: '.',
+                display: 'standalone',
+                orientation: 'portrait',
+                background_color: '#0b0f19',
+                theme_color: '#0b0f19',
+                icons: [
+                    { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        })();
+
+        // =========================================================================
+        // 1. DADOS PADRÃO DOS TREINOS (PLANO PERSONALIZADO COMPLETO)
+        // =========================================================================
+        const STORAGE_KEYS = {
+            ROUTINES: 'ironcare_routines_v2',
+            HISTORY: 'ironcare_history_v2',
+            VIDEOS: 'ironcare_videos_v2',
+            SETTINGS: 'ironcare_settings_v2'
+        };
+
+        const DEFAULT_WARMUP = [
+            {
+                id: 'warm_cardio',
+                name: 'Bicicleta Ergométrica ou Caminhada Leve',
+                target: '5 min',
+                machine: 'Bicicleta Ergométrica ou Esteira (Ritmo Leve)',
+                days: ['A', 'B', 'C', 'D'],
+                muscles: 'Sistema Cardiovascular, Joelhos e Quadris',
+                anim: 'warmup_bike',
+                setup: 'Ajuste o banco da bicicleta na altura do osso do quadril para que o joelho fique levemente dobrado no ponto mais baixo do pedal.',
+                focus: 'Pedale ou caminhe em ritmo leve e constante por 5 minutos para lubrificar as articulações antes das cargas.',
+                care: 'Evite banco muito baixo na bicicleta (aumenta pressão na patela do joelho) e não comece correndo.',
+                steps: {
+                    start: 'Sente-se ereto com o banco na altura do quadril e pés firmes nos pedais.',
+                    contract: 'Mantenha cadência confortável de 60 a 75 rpm sem resistência pesada.',
+                    return: 'Respire de forma fluida preparando o corpo para a musculação.'
+                }
+            },
+            {
+                id: 'warm_rot',
+                name: 'Rotação Externa na Polia',
+                target: '2 x 15',
+                machine: 'Polia / Cross Over (Altura do Cotovelo)',
+                days: ['A', 'B', 'C'],
+                muscles: 'Manguito Rotador (Ombro Direito)',
+                anim: 'external_rotation',
+                setup: 'Ajuste a polia na altura do cotovelo, coloque a carga mais leve (1 a 2 placas) e fique de lado para a máquina.',
+                focus: 'Cotovelo colado nas costelas formando 90°. Gire apenas o antebraço para fora, controlando bem a volta.',
+                care: 'Foco preventivo no ombro direito: nunca use peso alto nem deixe o cotovelo descolar do corpo.',
+                steps: {
+                    start: 'Segure o pegador com a mão mais distante da polia, antebraço cruzado à frente da barriga.',
+                    contract: 'Gire o antebraço para fora mantendo o cotovelo fixo na lateral do tronco.',
+                    return: 'Retorne devagar sem deixar o peso puxar seu ombro bruscamente.'
+                }
+            }
+        ];
+
+        const DEFAULT_ROUTINES = [
+            {
+                id: 'A',
+                name: 'Treino A',
+                day: 'Segunda-feira',
+                focus: 'Pernas (Estímulo 1) + Costas',
+                color: 'blue',
+                exercises: [
+                    {
+                        id: 'ex_a1', name: 'Cadeira Flexora', machine: 'Máquina Cadeira Flexora',
+                        sets: 3, reps: '12–15', rest: 75, muscles: 'Posterior de Coxa', anim: 'leg_curl',
+                        setup: 'Encosto firme na lombar, joelho alinhado ao eixo lateral da máquina, rolo superior travado sobre a coxa e rolo inferior acima do calcanhar.',
+                        focus: 'Expire ao puxar o rolo para baixo e segure 1 segundo contraindo atrás da coxa. Retorne em 2 a 3 segundos.',
+                        care: 'Fazer primeiro aquece e estabiliza o joelho antes do Leg Press. Não tire o quadril do banco.',
+                        steps: {
+                            start: 'Pernas estendidas à frente com o rolo apoiado logo acima dos calcanhares.',
+                            contract: 'Flexione os joelhos puxando o rolo para baixo e para trás com controle.',
+                            return: 'Estenda os joelhos lentamente sem deixar as placas baterem no final.'
+                        }
+                    },
+                    {
+                        id: 'ex_a2', name: 'Leg Press Horizontal', machine: 'Leg Press Horizontal',
+                        sets: 3, reps: '12–15', rest: 90, muscles: 'Quadríceps e Glúteos', anim: 'leg_press_horiz',
+                        setup: 'Apoie totalmente lombar e glúteos no encosto. Coloque os pés na largura dos ombros, um pouco mais altos na plataforma.',
+                        focus: 'Empurre usando a força dos calcanhares e do meio do pé, expirando na subida. Desça devagar.',
+                        care: 'Pés mais altos aliviam a pressão nos joelhos. Nunca trave os joelhos totalmente esticados no final.',
+                        steps: {
+                            start: 'Joelhos dobrados perto de 90°, lombar totalmente colada no encosto.',
+                            contract: 'Empurre o assento para trás estendendo as pernas sem travar os joelhos.',
+                            return: 'Retorne devagar controlando o peso sem deixar os joelhos fecharem para dentro.'
+                        }
+                    },
+                    {
+                        id: 'ex_a3', name: 'Cadeira Extensora', machine: 'Máquina Cadeira Extensora',
+                        sets: 3, reps: '12–15', rest: 75, muscles: 'Quadríceps', anim: 'leg_extension',
+                        setup: 'Regule o encosto para que a dobra do joelho encoste na borda do banco. Rolo na frente dos tornozelos.',
+                        focus: 'Suba suavemente até contrair a frente da coxa, segure 1 segundo e desça lentamente.',
+                        care: 'Evite dar trancos no início da subida para não irritar a patela do joelho.',
+                        steps: {
+                            start: 'Sentado com costas apoiadas, mãos firmes nas alças laterais e joelhos a 90°.',
+                            contract: 'Estenda os joelhos suavemente elevando o rolo até quase alinhar as pernas.',
+                            return: 'Desça o peso em 2 a 3 segundos mantendo a tensão na coxa.'
+                        }
+                    },
+                    {
+                        id: 'ex_a4', name: 'Panturrilha no Leg Press', machine: 'Leg Press Horizontal ou 45°',
+                        sets: 4, reps: '15–20', rest: 60, muscles: 'Panturrilhas', anim: 'calf_leg_press',
+                        setup: 'Apoie apenas a ponta dos pés na borda inferior da plataforma, mantendo os joelhos destravados.',
+                        focus: 'Empurre com os tornozelos, segure 1 segundo na contração máxima e alongue bem o calcanhar.',
+                        care: 'Não hiperestenda os joelhos; mantenha uma microflexão para proteger a articulação.',
+                        steps: {
+                            start: 'Calcanhares alongados para trás na borda inferior da plataforma.',
+                            contract: 'Empurre a plataforma fazendo força na ponta dos pés até contrair a panturrilha.',
+                            return: 'Volte lentamente alongando o calcanhar sem quicar o peso.'
+                        }
+                    },
+                    {
+                        id: 'ex_a5', name: 'Puxada Alta / Pulley Frente', machine: 'Polia Alta / Pulley com barra H ou triângulo',
+                        sets: 4, reps: '10–12', rest: 75, muscles: 'Dorsais (Costas)', anim: 'lat_pulldown',
+                        setup: 'Trave as coxas sob o apoio, use pegada neutra (triângulo ou barra H) e incline o tronco levemente para trás.',
+                        focus: 'Puxe levando os cotovelos para baixo em direção às costelas, fechando as escápulas.',
+                        care: 'A pegada neutra protege o ombro direito. Evite encolher os ombros perto das orelhas.',
+                        steps: {
+                            start: 'Braços estendidos acima da cabeça segurando o triângulo, peito aberto.',
+                            contract: 'Puxe a barra até a parte superior do peito fechando as costas.',
+                            return: 'Suba controlando o cabo até alongar bem os dorsais.'
+                        }
+                    },
+                    {
+                        id: 'ex_a6', name: 'Pulldown na Polia', machine: 'Polia Alta com barra reta ou corda',
+                        sets: 3, reps: '12–15', rest: 60, muscles: 'Dorsais e Escápulas', anim: 'pulldown_straight',
+                        setup: 'Em pé de frente para a polia alta, dê um passo atrás, incline levemente o tronco com coluna reta.',
+                        focus: 'Com braços quase estendidos (cotovelos fixos), puxe a barra em arco até tocar as coxas.',
+                        care: 'Não curve a lombar e não dobre/estique os cotovelos (evita transformar em exercício de tríceps).',
+                        steps: {
+                            start: 'Braços elevados à frente na linha dos olhos, segurando a barra com pegada firme.',
+                            contract: 'Abaixe a barra em arco até encostar nas coxas contraindo as laterais das costas.',
+                            return: 'Retorne devagar até a altura dos olhos mantendo o tronco imóvel.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'B',
+                name: 'Treino B',
+                day: 'Quarta-feira',
+                focus: 'Peito, Ombros, Tríceps + Core',
+                color: 'indigo',
+                exercises: [
+                    {
+                        id: 'ex_b1', name: 'Supino Máquina Sentado', machine: 'Máquina Supino Vertical/Sentado',
+                        sets: 4, reps: '10–12', rest: 75, muscles: 'Peitoral e Tríceps', anim: 'chest_press',
+                        setup: 'Regule o banco para que as manoplas fiquem na linha do meio do peito. Escápulas firmes no encosto.',
+                        focus: 'Empurre à frente expirando sem travar os cotovelos. Retorne devagar mantendo o peito aberto.',
+                        care: 'Mantenha os cotovelos levemente abaixo da linha dos ombros para proteger o ombro direito.',
+                        steps: {
+                            start: 'Manoplas alinhadas ao meio do peito, ombros encaixados para trás e para baixo.',
+                            contract: 'Empurre as alças à frente contraindo o peitoral sem desencostar os ombros.',
+                            return: 'Volte lentamente até sentir leve alongamento no peito.'
+                        }
+                    },
+                    {
+                        id: 'ex_b2', name: 'Crucifixo Máquina / Peck Deck', machine: 'Máquina Peck Deck / Voador',
+                        sets: 3, reps: '12–15', rest: 75, muscles: 'Peitoral Maior', anim: 'peck_deck',
+                        setup: 'Ajuste o banco para as mãos ficarem na altura do peito e limite o pino de amplitude para não abrir demais atrás.',
+                        focus: 'Feche os braços à frente com cotovelos levemente dobrados, apertando o peito no centro.',
+                        care: 'Não deixe os braços passarem muito da linha dos ombros na volta — isso protege a cápsula do ombro direito.',
+                        steps: {
+                            start: 'Braços abertos na linha dos ombros, costas totalmente apoiadas.',
+                            contract: 'Aproxime as alças à frente do peito expirando.',
+                            return: 'Abra devagar parando exatamente na linha do peito.'
+                        }
+                    },
+                    {
+                        id: 'ex_b3', name: 'Elevação Lateral na Máquina', machine: 'Máquina Elevação Lateral ou Polia Baixa',
+                        sets: 3, reps: '12–15', rest: 60, muscles: 'Ombros (Deltoide Lateral)', anim: 'lateral_raise',
+                        setup: 'Apoie os antebraços nas almofadas (ou use a polia baixa unilateral) mantendo a coluna ereta.',
+                        focus: 'Eleve os cotovelos para os lados até a altura dos ombros, segure 1 segundo e desça controlando.',
+                        care: 'Não passe os cotovelos acima da linha dos ombros e não encolha o trapézio.',
+                        steps: {
+                            start: 'Braços junto ao corpo, ombros relaxados para baixo.',
+                            contract: 'Abra os braços lateralmente até ficarem paralelos ao chão.',
+                            return: 'Desça lentamente controlando o peso.'
+                        }
+                    },
+                    {
+                        id: 'ex_b4', name: 'Crucifixo Inverso na Máquina', machine: 'Máquina Peck Deck / Voador Invertido',
+                        sets: 3, reps: '15', rest: 60, muscles: 'Deltoide Posterior e Postura', anim: 'reverse_fly',
+                        setup: 'Sente-se de frente para o encosto com o peito apoiado e segure as manoplas horizontais ou verticais.',
+                        focus: 'Abra os braços para trás levando as mãos para longe do corpo e fechando as escápulas.',
+                        care: 'Excelente para corrigir postura de quem fica muito tempo sentado e estabilizar o ombro direito.',
+                        steps: {
+                            start: 'Peito colado no apoio, braços estendidos à frente segurando as alças.',
+                            contract: 'Abra os braços para trás contraindo a parte posterior dos ombros.',
+                            return: 'Volte devagar sem deixar as placas baterem.'
+                        }
+                    },
+                    {
+                        id: 'ex_b5', name: 'Tríceps na Polia com Corda', machine: 'Polia Alta com Corda',
+                        sets: 3, reps: '12–15', rest: 60, muscles: 'Tríceps Braquial', anim: 'triceps_rope',
+                        setup: 'Em pé de frente para a polia alta, joelhos destravados, segure a corda com cotovelos colados às costelas.',
+                        focus: 'Estenda os cotovelos empurrando a corda para baixo e abrindo levemente as pontas no final.',
+                        care: 'Mantenha os cotovelos imóveis ao lado do corpo para não sobrecarregar o ombro.',
+                        steps: {
+                            start: 'Cotovelos dobrados a 90° colados nas laterais do tronco.',
+                            contract: 'Empurre a corda para baixo estendendo totalmente os cotovelos.',
+                            return: 'Suba devagar até 90° sem levantar os ombros.'
+                        }
+                    },
+                    {
+                        id: 'ex_b6', name: 'Abdominal na Máquina', machine: 'Máquina Abdominal / Crunch',
+                        sets: 4, reps: '15', rest: 60, muscles: 'Abdômen (Core)', anim: 'ab_crunch',
+                        setup: 'Sente-se apoiando as costas, segure as alças sobre os ombros e encaixe os pés confortavelmente.',
+                        focus: 'Solte todo o ar enquanto enrola o peito em direção ao umbigo. Foque na flexão da coluna.',
+                        care: 'Não puxe com o pescoço ou braços; substitui com conforto os abdominais no chão.',
+                        steps: {
+                            start: 'Tronco ereto apoiado no encosto, abdômen levemente ativado.',
+                            contract: 'Enrole o tronco para frente expirando fundo.',
+                            return: 'Retorne devagar mantendo o abdômen contraído.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'C',
+                name: 'Treino C',
+                day: 'Sexta-feira',
+                focus: 'Costas (Remadas) + Bíceps + Core',
+                color: 'emerald',
+                exercises: [
+                    {
+                        id: 'ex_c1', name: 'Remada Máquina com Apoio no Peito', machine: 'Máquina Remada Articulada/Sentada',
+                        sets: 4, reps: '10–12', rest: 75, muscles: 'Costas (Romboides e Dorsais)', anim: 'seated_row',
+                        setup: 'Ajuste o banco e o apoio frontal para encostar bem o peito. Use pegada neutra (palmas frente a frente).',
+                        focus: 'Puxe os cotovelos para trás rente ao corpo aproximando as escápulas no final.',
+                        care: 'Recria o estímulo protetor do remo para o ombro direito e poupa 100% a lombar.',
+                        steps: {
+                            start: 'Peito apoiado na almofada, braços estendidos à frente segurando as manoplas.',
+                            contract: 'Puxe para trás fechando as escápulas sem desencostar o peito.',
+                            return: 'Estenda os braços devagar controlando o retorno.'
+                        }
+                    },
+                    {
+                        id: 'ex_c2', name: 'Remada Baixa na Polia com Triângulo', machine: 'Polia Baixa com Triângulo',
+                        sets: 4, reps: '10–12', rest: 75, muscles: 'Costas (Miolo e Dorsais)', anim: 'low_row',
+                        setup: 'Sente-se com joelhos levemente dobrados, pés firmes no apoio e coluna perfeitamente ereta.',
+                        focus: 'Puxe o triângulo em direção ao umbigo com os ombros baixos e peito aberto.',
+                        care: 'Evite balançar o tronco para trás para roubar no peso (protege a lombar).',
+                        steps: {
+                            start: 'Coluna reta, braços estendidos à frente segurando o triângulo.',
+                            contract: 'Puxe o triângulo até o umbigo levando os cotovelos para trás.',
+                            return: 'Retorne devagar mantendo a coluna firme e ereta.'
+                        }
+                    },
+                    {
+                        id: 'ex_c3', name: 'Face Pull na Polia com Corda', machine: 'Polia na altura do rosto com Corda',
+                        sets: 3, reps: '15', rest: 60, muscles: 'Ombro Posterior e Manguito', anim: 'face_pull',
+                        setup: 'Polia ajustada na altura do rosto/testa. Segure a corda com polegares voltados para você.',
+                        focus: 'Puxe a corda em direção à testa abrindo os cotovelos para fora e girando as mãos para trás.',
+                        care: 'Use carga moderada/leve. Um dos melhores exercícios para saúde do ombro direito.',
+                        steps: {
+                            start: 'Braços estendidos à frente na altura do rosto, tronco estável.',
+                            contract: 'Puxe a corda até a testa abrindo os cotovelos lateralmente.',
+                            return: 'Estenda os braços devagar sem perder a postura.'
+                        }
+                    },
+                    {
+                        id: 'ex_c4', name: 'Rosca Bíceps na Máquina Scott', machine: 'Máquina Rosca Scott',
+                        sets: 3, reps: '12', rest: 60, muscles: 'Bíceps Braquial', anim: 'biceps_scott',
+                        setup: 'Regule o banco para que as axilas fiquem confortavelmente encaixadas no topo da almofada inclinada.',
+                        focus: 'Flexione os cotovelos trazendo a barra em direção aos ombros e desça devagar.',
+                        care: 'Não solte o peso rápido na descida para evitar sobrecarga nos tendões do cotovelo.',
+                        steps: {
+                            start: 'Braços apoiados na almofada, cotovelos levemente flexionados.',
+                            contract: 'Suba a barra contraindo bem os bíceps.',
+                            return: 'Desça em 2 a 3 segundos sem hiperestender totalmente os cotovelos.'
+                        }
+                    },
+                    {
+                        id: 'ex_c5', name: 'Rosca Martelo na Polia com Corda', machine: 'Polia Baixa com Corda',
+                        sets: 3, reps: '12', rest: 60, muscles: 'Bíceps e Antebraços', anim: 'biceps_hammer',
+                        setup: 'Em pé de frente para a polia baixa, segure a corda com pegada neutra (palmas voltadas uma para a outra).',
+                        focus: 'Flexione os cotovelos mantendo-os fixos ao lado do tronco até as mãos chegarem perto dos ombros.',
+                        care: 'A pegada neutra é muito confortável para punhos, cotovelos e ombros.',
+                        steps: {
+                            start: 'Braços estendidos abaixo segurando a corda, postura firme.',
+                            contract: 'Suba as mãos mantendo os cotovelos colados ao corpo.',
+                            return: 'Desça devagar controlando o cabo.'
+                        }
+                    },
+                    {
+                        id: 'ex_c6', name: 'Abdominal na Polia Alta', machine: 'Polia Alta com Corda',
+                        sets: 4, reps: '15', rest: 60, muscles: 'Abdômen (Core)', anim: 'ab_cable',
+                        setup: 'Segure a corda ao lado das orelhas sentado em um banco (ou ajoelhado com colchonete grosso).',
+                        focus: 'Enrole a coluna levando os cotovelos em direção às coxas, soltando o ar na descida.',
+                        care: 'Fazer sentado no banco elimina qualquer desconforto nos joelhos.',
+                        steps: {
+                            start: 'Sentado ou ajoelhado com a corda firme ao lado da cabeça.',
+                            contract: 'Enrole o tronco para baixo contraindo forte o abdômen.',
+                            return: 'Suba devagar controlando a carga da polia.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'D',
+                name: 'Treino D',
+                day: 'Sábado ou Domingo',
+                focus: 'Pernas e Glúteos (Dia Exclusivo)',
+                color: 'amber',
+                exercises: [
+                    {
+                        id: 'ex_d1', name: 'Cadeira Abdutora', machine: 'Máquina Cadeira Abdutora',
+                        sets: 4, reps: '15', rest: 60, muscles: 'Glúteo Médio (Estabilidade)', anim: 'hip_abduction',
+                        setup: 'Sente-se com a lombar apoiada, pés nos suportes e parte externa das coxas nas almofadas.',
+                        focus: 'Abra as pernas afastando as almofadas, segure 1 segundo na abertura máxima e feche devagar.',
+                        care: 'Fortalecer o glúteo médio estabiliza o quadril e alivia diretamente as dores nos joelhos.',
+                        steps: {
+                            start: 'Joelhos unidos à frente com as almofadas apoiadas na lateral externa.',
+                            contract: 'Abra as pernas empurrando as almofadas para fora.',
+                            return: 'Feche lentamente sem deixar as placas baterem.'
+                        }
+                    },
+                    {
+                        id: 'ex_d2', name: 'Elevação Pélvica na Máquina', machine: 'Máquina Hip Thrust / Elevação Pélvica',
+                        sets: 4, reps: '12–15', rest: 75, muscles: 'Glúteo Máximo', anim: 'hip_thrust',
+                        setup: 'Apoie a parte superior das costas no encosto, ajuste o cinto sobre o quadril e deixe os pés formando 90° no topo.',
+                        focus: 'Empurre o quadril para cima pelos calcanhares, apertando forte os glúteos no topo por 1 segundo.',
+                        care: 'Altíssimo trabalho de glúteos com impacto quase zero nos joelhos. Não arqueie a lombar.',
+                        steps: {
+                            start: 'Quadril baixo, cinto bem ajustado e queixo levemente voltado para o peito.',
+                            contract: 'Eleve o quadril até alinhar tronco e coxas contraindo os glúteos.',
+                            return: 'Desça o quadril de forma controlada.'
+                        }
+                    },
+                    {
+                        id: 'ex_d3', name: 'Leg Press 45°', machine: 'Máquina Leg Press 45°',
+                        sets: 4, reps: '12', rest: 90, muscles: 'Glúteos, Coxas e Posteriores', anim: 'leg_press_45',
+                        setup: 'Lombar e glúteos colados no banco. Pés mais altos e levemente afastados na plataforma, pontas levemente para fora.',
+                        focus: 'Desça devagar até os joelhos chegarem perto de 90° e empurre forte pelos calcanhares.',
+                        care: 'Não deixe o quadril descolar do banco na descida e nunca trave os joelhos no topo.',
+                        steps: {
+                            start: 'Plataforma destravada, joelhos destravados, pés altos na plataforma.',
+                            contract: 'Desça controlando até ~90° e empurre para cima sem travar os joelhos.',
+                            return: 'Controle a descida mantendo joelhos alinhados com a ponta dos pés.'
+                        }
+                    },
+                    {
+                        id: 'ex_d4', name: 'Mesa Flexora', machine: 'Mesa Flexora ou Cadeira Flexora',
+                        sets: 4, reps: '12–15', rest: 75, muscles: 'Posterior de Coxa', anim: 'lying_leg_curl',
+                        setup: 'Deite-se de bruços alinhando os joelhos à dobra do banco e ajuste o rolo logo acima dos calcanhares.',
+                        focus: 'Flexione os joelhos trazendo o rolo em direção aos glúteos mantendo o quadril colado no banco.',
+                        care: 'Se levantar o quadril, reduza a carga para proteger a lombar.',
+                        steps: {
+                            start: 'Deitado de bruços, pernas estendidas e quadril pressionado contra o banco.',
+                            contract: 'Puxe o rolo em direção aos glúteos expirando.',
+                            return: 'Estenda as pernas lentamente sem perder o controle.'
+                        }
+                    },
+                    {
+                        id: 'ex_d5', name: 'Cadeira Extensora', machine: 'Máquina Cadeira Extensora',
+                        sets: 3, reps: '12–15', rest: 75, muscles: 'Quadríceps', anim: 'leg_extension',
+                        setup: 'Encosto ajustado com a dobra do joelho na borda do banco e rolo na frente dos tornozelos.',
+                        focus: 'Carga moderada priorizando a contração da coxa no topo por 1 segundo.',
+                        care: 'Evite trancos iniciais para preservar os joelhos.',
+                        steps: {
+                            start: 'Costas apoiadas, joelhos a 90° e mãos firmes nas alças.',
+                            contract: 'Estenda os joelhos suavemente até contrair o quadríceps.',
+                            return: 'Desça devagar controlando o peso.'
+                        }
+                    },
+                    {
+                        id: 'ex_d6', name: 'Panturrilha em Pé na Máquina', machine: 'Máquina Panturrilha em Pé ou Sentada',
+                        sets: 4, reps: '15–20', rest: 60, muscles: 'Panturrilhas', anim: 'calf_standing',
+                        setup: 'Ponta dos pés no degrau e ombros sob as almofadas (ou sentado na máquina de panturrilha).',
+                        focus: 'Suba o máximo na ponta dos pés, segure 1 segundo e desça alongando bem o calcanhar.',
+                        care: 'Se o apoio nos ombros incomodar o ombro direito, faça na máquina de panturrilha sentada.',
+                        steps: {
+                            start: 'Calcanhares abaixo da linha do degrau alongando a panturrilha.',
+                            contract: 'Eleve o corpo na ponta dos pés contraindo forte.',
+                            return: 'Desça lentamente até sentir o alongamento completo.'
+                        }
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. ESTADO GLOBAL & PERSISTÊNCIA LOCALSTORAGE
+        // =========================================================================
+        const state = {
+            currentTab: 'treinar',
+            routines: [],
+            history: [],
+            videos: {},
+            settings: { defaultRest: 75 },
+            activeWorkout: null,
+            activeTimerInterval: null,
+            restTimer: { active: false, remaining: 0, total: 75, interval: null },
+            selectedProgressExercise: 'ex_a2',
+            expandedHistoryIds: new Set(),
+            // Estado do Modal de Execução
+            execModal: {
+                open: false,
+                tab: 'anim',
+                exercise: null,
+                playing: true,
+                speed: 1,
+                stepMode: null, // null = contínuo, 0 = inicial, 1 = contração, 2 = retorno
+                phase: 0, // 0..1 ciclo
+                rafId: null,
+                lastTs: 0
+            }
+        };
+
+        function loadFromStorage() {
+            try {
+                const r = localStorage.getItem(STORAGE_KEYS.ROUTINES);
+                state.routines = r ? JSON.parse(r) : JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+            } catch { state.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES)); }
+
+            try {
+                const h = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                state.history = h ? JSON.parse(h) : [];
+            } catch { state.history = []; }
+
+            try {
+                const v = localStorage.getItem(STORAGE_KEYS.VIDEOS);
+                state.videos = v ? JSON.parse(v) : {};
+            } catch { state.videos = {}; }
+
+            try {
+                const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (s) state.settings = { ...state.settings, ...JSON.parse(s) };
+            } catch {}
+        }
+
+        function saveRoutines() { localStorage.setItem(STORAGE_KEYS.ROUTINES, JSON.stringify(state.routines)); }
+        function saveHistory() { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history)); }
+        function saveVideos() { localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(state.videos)); }
+
+        // =========================================================================
+        // 3. UTILITÁRIOS (ÁUDIO, FORMATAÇÃO, YOUTUBE ID, TOAST)
+        // =========================================================================
+        function playGentleBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.16);
+                gain.gain.setValueAtTime(0.16, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.45);
+            } catch {}
+        }
+
+        function formatTime(totalSeconds) {
+            const h = Math.floor(totalSeconds / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            const pad = n => String(n).padStart(2, '0');
+            return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+        }
+
+        function formatDateBR(ts) {
+            return new Date(ts).toLocaleDateString('pt-BR', {
+                weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const trimmed = url.trim();
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+                /^([A-Za-z0-9_-]{11})$/
+            ];
+            for (const p of patterns) {
+                const m = trimmed.match(p);
+                if (m && m[1]) return m[1];
+            }
+            return null;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function getLastPerformance(exerciseId) {
+            for (const rec of state.history) {
+                const ex = rec.exercises.find(e => e.id === exerciseId);
+                if (ex && ex.sets) {
+                    const done = ex.sets.filter(s => s.done && (s.weight || s.reps));
+                    if (done.length > 0) return done;
+                }
+            }
+            return null;
+        }
+
+        // =========================================================================
+        // 4. MOTOR DE ANIMAÇÃO ANATÔMICA 2D EM HTML5 CANVAS (HiDPI)
+        // =========================================================================
+        function lerp(a, b, t) { return a + (b - a) * t; }
+        function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+        // Desenha segmento anatômico com articulação e brilho muscular opcional
+        function drawLimb(ctx, x1, y1, x2, y2, width, color, highlight = 0) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            if (highlight > 0.05) {
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 14 * highlight;
+                ctx.strokeStyle = `rgba(16, 185, 129, ${0.35 + 0.65 * highlight})`;
+                ctx.lineWidth = width + 3 * highlight;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Articulação na extremidade
+            ctx.fillStyle = '#09090b';
+            ctx.strokeStyle = '#71717a';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(x1, y1, width * 0.34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawHead(ctx, x, y, r = 13) {
+            ctx.save();
+            ctx.fillStyle = '#e4e4e7';
+            ctx.strokeStyle = '#52525b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawMuscleGlow(ctx, x, y, rx, ry, angle, intensity) {
+            if (intensity <= 0.05) return;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, Math.max(rx, ry));
+            grad.addColorStop(0, `rgba(16, 185, 129, ${0.85 * intensity})`);
+            grad.addColorStop(0.6, `rgba(52, 211, 153, ${0.45 * intensity})`);
+            grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawForceArrow(ctx, x1, y1, x2, y2, alpha = 0.9) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha})`;
+            ctx.fillStyle = `rgba(59, 130, 246, ${alpha})`;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            const head = 9;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawWeightStack(ctx, x, y, liftAmount) {
+            ctx.save();
+            // Torre guia
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x - 16, y - 85, 32, 95);
+            // Placas fixas (base)
+            ctx.fillStyle = '#27272a';
+            for (let i = 0; i < 4; i++) {
+                ctx.fillRect(x - 13, y - 10 - i * 8, 26, 6);
+            }
+            // Placas móveis (subindo)
+            ctx.fillStyle = '#3b82f6';
+            const baseLiftY = y - 42 - liftAmount * 28;
+            for (let i = 0; i < 3; i++) {
+                ctx.fillRect(x - 13, baseLiftY - i * 8, 26, 6);
+            }
+            ctx.restore();
+        }
+
+        function drawMachineBox(ctx, x, y, w, h, radius = 5, color = '#27272a') {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, radius);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Renderiza o quadro atual da animação anatômica
+        function renderExerciseCanvas(canvas, ex, phase) {
+            if (!canvas || !ex) return;
+            const dpr = window.devicePixelRatio || 1;
+            const cssW = canvas.clientWidth || 380;
+            const cssH = canvas.clientHeight || 210;
+            if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+                canvas.width = Math.round(cssW * dpr);
+                canvas.height = Math.round(cssH * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Escala proporcional baseada em viewport virtual 400x230
+            const scaleX = cssW / 400;
+            const scaleY = cssH / 230;
+            ctx.save();
+            ctx.scale(scaleX, scaleY);
+            // Fundo dark + grade sutil
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, 400, 230);
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 1;
+            for (let gx = 40; gx < 400; gx += 40) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 230); ctx.stroke();
+            }
+            for (let gy = 40; gy < 230; gy += 40) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(400, gy); ctx.stroke();
+            }
+            // Piso da academia
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(15, 206); ctx.lineTo(385, 206); ctx.stroke();
+
+            // Conversão de phase (0..1) em t (0 -> 1 -> 0) com pausa leve no pico
+            let t = 0;
+            let phaseLabel = 'Posição Inicial';
+            if (phase < 0.45) {
+                t = easeInOut(phase / 0.45);
+                phaseLabel = t < 0.2 ? '1. Posição Inicial' : '2. Contração (Força)';
+            } else if (phase < 0.58) {
+                t = 1;
+                phaseLabel = '2. Pico de Contração';
+            } else {
+                t = 1 - easeInOut((phase - 0.58) / 0.42);
+                phaseLabel = '3. Retorno Controlado';
+            }
+
+            const bodyCol = '#d4d4d8';
+            const anim = ex.anim || 'seated_row';
+
+            // Desenho específico por padrão de movimento
+            switch (anim) {
+                case 'leg_curl': {
+                    drawWeightStack(ctx, 345, 195, t);
+                    drawMachineBox(ctx, 110, 140, 95, 12, 5, '#3f3f46'); // assento
+                    drawMachineBox(ctx, 105, 78, 12, 68, 5, '#3f3f46'); // encosto
+                    drawMachineBox(ctx, 125, 152, 10, 52, 3, '#27272a');
+                    drawMachineBox(ctx, 185, 152, 10, 52, 3, '#27272a');
+                    // Rolo superior coxa
+                    drawMachineBox(ctx, 155, 118, 22, 12, 6, '#3b82f6');
+                    // Corpo
+                    drawHead(ctx, 128, 72);
+                    drawLimb(ctx, 128, 86, 128, 134, 13, bodyCol); // tronco
+                    drawLimb(ctx, 128, 134, 198, 134, 12, bodyCol, t); // coxa (posterior brilha)
+                    drawMuscleGlow(ctx, 165, 141, 24, 9, 0, t);
+                    // Perna flexionando
+                    const ang = lerp(0.05, 1.38, t);
+                    const kx = 198, ky = 134;
+                    const ax = kx + Math.cos(ang) * 62;
+                    const ay = ky + Math.sin(ang) * 62;
+                    drawLimb(ctx, kx, ky, ax, ay, 10, bodyCol);
+                    // Rolo inferior
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath(); ctx.arc(ax - 4, ay + 6, 8, 0, Math.PI * 2); ctx.fill();
+                    // Seta de força
+                    drawForceArrow(ctx, 260, 145, 225, 185, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'lying_leg_curl': {
+                    drawWeightStack(ctx, 350, 195, t);
+                    drawMachineBox(ctx, 85, 142, 160, 12, 5, '#3f3f46'); // banco horizontal
+                    drawMachineBox(ctx, 100, 154, 10, 50, 3, '#27272a');
+                    drawMachineBox(ctx, 215, 154, 10, 50, 3, '#27272a');
+                    drawHead(ctx, 100, 128);
+                    drawLimb(ctx, 114, 132, 175, 134, 13, bodyCol); // tronco de bruços
+                    drawLimb(ctx, 175, 134, 232, 134, 12, bodyCol, t); // coxa
+                    drawMuscleGlow(ctx, 204, 128, 24, 9, 0, t);
+                    const ang = lerp(0, -1.65, t);
+                    const kx = 232, ky = 134;
+                    const ax = kx + Math.cos(ang) * 58;
+                    const ay = ky + Math.sin(ang) * 58;
+                    drawLimb(ctx, kx, ky, ax, ay, 10, bodyCol);
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath(); ctx.arc(ax, ay - 7, 8, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 290, 125, 255, 82, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'leg_extension': {
+                    drawWeightStack(ctx, 345, 195, t);
+                    drawMachineBox(ctx, 110, 140, 92, 12, 5, '#3f3f46');
+                    drawMachineBox(ctx, 105, 78, 12, 68, 5, '#3f3f46');
+                    drawMachineBox(ctx, 125, 152, 10, 52, 3, '#27272a');
+                    drawHead(ctx, 128, 72);
+                    drawLimb(ctx, 128, 86, 128, 134, 13, bodyCol);
+                    drawLimb(ctx, 128, 134, 198, 134, 12, bodyCol, t);
+                    drawMuscleGlow(ctx, 165, 127, 25, 9, 0, t); // quadríceps topo
+                    const ang = lerp(1.48, 0.08, t);
+                    const kx = 198, ky = 134;
+                    const ax = kx + Math.cos(ang) * 62;
+                    const ay = ky + Math.sin(ang) * 62;
+                    drawLimb(ctx, kx, ky, ax, ay, 10, bodyCol);
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath(); ctx.arc(ax + 6, ay - 3, 8, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 225, 185, 265, 138, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'leg_press_horiz': {
+                    drawWeightStack(ctx, 355, 195, t);
+                    const slide = lerp(0, -45, t);
+                    // Trilho
+                    drawMachineBox(ctx, 65, 162, 235, 8, 4, '#27272a');
+                    // Plataforma fixa à direita
+                    drawMachineBox(ctx, 285, 88, 14, 76, 4, '#3b82f6');
+                    // Assento móvel
+                    drawMachineBox(ctx, 120 + slide, 146, 56, 12, 4, '#3f3f46');
+                    drawMachineBox(ctx, 114 + slide, 88, 12, 62, 4, '#3f3f46');
+                    const hx = 136 + slide, hy = 138;
+                    drawHead(ctx, hx, 82);
+                    drawLimb(ctx, hx, 96, hx, hy, 13, bodyCol);
+                    const kx = lerp(210, 212, t) + slide * 0.4;
+                    const ky = lerp(112, 130, t);
+                    drawLimb(ctx, hx, hy, kx, ky, 12, bodyCol, t);
+                    drawMuscleGlow(ctx, (hx + kx) / 2, (hy + ky) / 2, 24, 10, -0.2, t);
+                    drawLimb(ctx, kx, ky, 282, 114, 10, bodyCol);
+                    drawForceArrow(ctx, 190, 75, 135, 75, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'leg_press_45': {
+                    // Estrutura 45 graus
+                    ctx.strokeStyle = '#3f3f46';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath(); ctx.moveTo(155, 196); ctx.lineTo(325, 62); ctx.stroke();
+                    // Banco
+                    ctx.strokeStyle = '#52525b';
+                    ctx.lineWidth = 12;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(95, 125); ctx.lineTo(152, 178); ctx.stroke();
+                    // Corpo
+                    drawHead(ctx, 106, 112);
+                    drawLimb(ctx, 114, 124, 152, 162, 13, bodyCol);
+                    const push = lerp(0, 52, t);
+                    const fx = 232 + push * 0.78;
+                    const fy = 112 - push * 0.62;
+                    const kx = lerp(188, 218, t);
+                    const ky = lerp(116, 122, t);
+                    drawLimb(ctx, 152, 162, kx, ky, 12, bodyCol, t);
+                    drawMuscleGlow(ctx, (152 + kx) / 2, (162 + ky) / 2, 24, 10, -0.7, t);
+                    drawLimb(ctx, kx, ky, fx, fy, 10, bodyCol);
+                    // Plataforma
+                    ctx.save();
+                    ctx.translate(fx + 6, fy - 4);
+                    ctx.rotate(-0.68);
+                    drawMachineBox(ctx, -6, -34, 14, 68, 4, '#3b82f6');
+                    ctx.restore();
+                    drawForceArrow(ctx, 235, 62, 282, 30, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'calf_leg_press':
+                case 'calf_standing': {
+                    // Panturrilha em pé / plataforma
+                    drawMachineBox(ctx, 155, 186, 90, 18, 4, '#3f3f46'); // degrau
+                    const lift = lerp(0, -24, t);
+                    drawHead(ctx, 200, 54 + lift);
+                    drawLimb(ctx, 200, 68 + lift, 200, 124 + lift, 14, bodyCol); // tronco
+                    drawLimb(ctx, 200, 124 + lift, 200, 162 + lift, 12, bodyCol); // coxa
+                    drawLimb(ctx, 200, 162 + lift, 200, 188 + lift * 0.7, 10, bodyCol, t); // perna
+                    drawMuscleGlow(ctx, 195, 174 + lift * 0.8, 10, 16, 0, t);
+                    // Pé
+                    drawLimb(ctx, 200, 188 + lift * 0.7, 224, 186, 8, '#3b82f6');
+                    // Almofadas ombro
+                    drawMachineBox(ctx, 182, 62 + lift, 36, 10, 4, '#3b82f6');
+                    drawForceArrow(ctx, 255, 165, 255, 115, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'lat_pulldown': {
+                    drawWeightStack(ctx, 345, 195, t);
+                    // Estrutura polia superior
+                    ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(200, 20); ctx.lineTo(345, 20); ctx.stroke();
+                    // Assento + apoio joelhos
+                    drawMachineBox(ctx, 170, 158, 60, 10, 4, '#3f3f46');
+                    drawMachineBox(ctx, 195, 168, 10, 36, 3, '#27272a');
+                    // Corpo (vista frontal)
+                    drawHead(ctx, 200, 88);
+                    drawLimb(ctx, 200, 102, 200, 152, 18, bodyCol, t); // dorsais
+                    drawMuscleGlow(ctx, 186, 125, 12, 22, 0.2, t);
+                    drawMuscleGlow(ctx, 214, 125, 12, 22, -0.2, t);
+                    const barY = lerp(42, 102, t);
+                    // Cabo
+                    ctx.strokeStyle = '#71717a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(200, 20); ctx.lineTo(200, barY); ctx.stroke();
+                    // Barra
+                    ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(150, barY); ctx.lineTo(250, barY); ctx.stroke();
+                    // Braços
+                    const elX = lerp(168, 154, t), elY = lerp(74, 120, t);
+                    drawLimb(ctx, 186, 108, elX, elY, 9, bodyCol);
+                    drawLimb(ctx, elX, elY, 158, barY, 8, bodyCol);
+                    drawLimb(ctx, 214, 108, 400 - elX, elY, 9, bodyCol);
+                    drawLimb(ctx, 400 - elX, elY, 242, barY, 8, bodyCol);
+                    drawForceArrow(ctx, 125, 58, 125, 108, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'pulldown_straight': {
+                    drawWeightStack(ctx, 345, 195, t);
+                    ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 5;
+                    ctx.beginPath(); ctx.moveTo(315, 25); ctx.lineTo(315, 205); ctx.stroke();
+                    drawHead(ctx, 158, 66);
+                    drawLimb(ctx, 154, 80, 138, 134, 14, bodyCol, t); // tronco inclinado
+                    drawMuscleGlow(ctx, 146, 108, 12, 22, 0.25, t);
+                    drawLimb(ctx, 138, 134, 146, 200, 12, bodyCol);
+                    const ang = lerp(-0.55, 0.95, t);
+                    const sx = 152, sy = 88;
+                    const hx = sx + Math.cos(ang) * 76;
+                    const hy = sy + Math.sin(ang) * 76;
+                    // Cabo
+                    ctx.strokeStyle = '#71717a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(315, 36); ctx.lineTo(hx, hy); ctx.stroke();
+                    drawLimb(ctx, sx, sy, hx, hy, 9, bodyCol);
+                    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 232, 74, 212, 135, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'chest_press': {
+                    drawWeightStack(ctx, 70, 195, t);
+                    drawMachineBox(ctx, 135, 150, 62, 12, 4, '#3f3f46');
+                    drawMachineBox(ctx, 130, 82, 12, 74, 4, '#3f3f46');
+                    drawHead(ctx, 156, 76);
+                    drawLimb(ctx, 154, 92, 154, 144, 14, bodyCol, t);
+                    drawMuscleGlow(ctx, 164, 106, 14, 16, 0, t);
+                    drawLimb(ctx, 154, 144, 195, 152, 11, bodyCol);
+                    drawLimb(ctx, 195, 152, 195, 200, 10, bodyCol);
+                    const pushX = lerp(188, 252, t);
+                    drawLimb(ctx, 156, 102, lerp(164, 204, t), lerp(116, 104, t), 9, bodyCol);
+                    drawLimb(ctx, lerp(164, 204, t), lerp(116, 104, t), pushX, 102, 8, bodyCol);
+                    drawMachineBox(ctx, pushX - 4, 86, 10, 32, 4, '#3b82f6');
+                    drawForceArrow(ctx, 210, 68, 265, 68, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'peck_deck':
+                case 'reverse_fly': {
+                    const isRev = anim === 'reverse_fly';
+                    // Vista superior estilizada
+                    drawMachineBox(ctx, 175, 128, 50, 14, 6, '#3f3f46'); // encosto
+                    drawHead(ctx, 200, 105, 16);
+                    // Tronco/ombros
+                    drawLimb(ctx, 168, 118, 232, 118, 14, bodyCol, t);
+                    drawMuscleGlow(ctx, 200, isRev ? 124 : 110, 26, 10, 0, t);
+                    const ang = isRev ? lerp(1.35, 0.15, t) : lerp(0.15, 1.35, t);
+                    const lx = 168 - Math.cos(ang) * 65;
+                    const ly = 118 - Math.sin(ang) * 65;
+                    const rx = 232 + Math.cos(ang) * 65;
+                    const ry = 118 - Math.sin(ang) * 65;
+                    drawLimb(ctx, 168, 118, lx, ly, 9, bodyCol);
+                    drawLimb(ctx, 232, 118, rx, ry, 9, bodyCol);
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath(); ctx.arc(lx, ly, 7, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(rx, ry, 7, 0, Math.PI * 2); ctx.fill();
+                    if (isRev) {
+                        drawForceArrow(ctx, 145, 58, 102, 95, 0.5 + 0.5 * t);
+                        drawForceArrow(ctx, 255, 58, 298, 95, 0.5 + 0.5 * t);
+                    } else {
+                        drawForceArrow(ctx, 102, 85, 152, 52, 0.5 + 0.5 * t);
+                        drawForceArrow(ctx, 298, 85, 248, 52, 0.5 + 0.5 * t);
+                    }
+                    break;
+                }
+                case 'lateral_raise': {
+                    drawHead(ctx, 200, 62);
+                    drawLimb(ctx, 200, 78, 200, 148, 18, bodyCol);
+                    drawMuscleGlow(ctx, 178, 88, 12, 12, 0, t);
+                    drawMuscleGlow(ctx, 222, 88, 12, 12, 0, t);
+                    const ang = lerp(1.42, 0.08, t);
+                    const lx = 180 - Math.cos(ang) * 64;
+                    const ly = 88 + Math.sin(ang) * 64;
+                    const rx = 220 + Math.cos(ang) * 64;
+                    const ry = 88 + Math.sin(ang) * 64;
+                    drawLimb(ctx, 180, 88, lx, ly, 9, bodyCol, t * 0.6);
+                    drawLimb(ctx, 220, 88, rx, ry, 9, bodyCol, t * 0.6);
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath(); ctx.arc(lx, ly, 7, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(rx, ry, 7, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 118, 142, 104, 88, 0.5 + 0.5 * t);
+                    drawForceArrow(ctx, 282, 142, 296, 88, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'triceps_rope': {
+                    drawWeightStack(ctx, 335, 195, t);
+                    ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(290, 24); ctx.lineTo(290, 205); ctx.stroke();
+                    drawHead(ctx, 182, 58);
+                    drawLimb(ctx, 182, 72, 182, 138, 14, bodyCol);
+                    drawLimb(ctx, 182, 138, 182, 200, 12, bodyCol);
+                    // Braço fixo
+                    drawLimb(ctx, 184, 84, 196, 118, 9, bodyCol, t);
+                    drawMuscleGlow(ctx, 186, 102, 8, 15, 0.3, t);
+                    const ang = lerp(-0.3, 1.32, t);
+                    const hx = 196 + Math.cos(ang) * 44;
+                    const hy = 118 + Math.sin(ang) * 44;
+                    ctx.strokeStyle = '#71717a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(290, 32); ctx.lineTo(hx, hy); ctx.stroke();
+                    drawLimb(ctx, 196, 118, hx, hy, 8, bodyCol);
+                    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 250, 105, 250, 155, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'ab_crunch':
+                case 'ab_cable': {
+                    drawWeightStack(ctx, 85, 195, t);
+                    drawMachineBox(ctx, 165, 150, 68, 12, 4, '#3f3f46');
+                    drawMachineBox(ctx, 192, 162, 12, 42, 3, '#27272a');
+                    const lean = lerp(0, 0.65, t);
+                    const px = 188, py = 144;
+                    const sx = px + Math.sin(lean) * 58;
+                    const sy = py - Math.cos(lean) * 58;
+                    drawLimb(ctx, px, py, sx, sy, 14, bodyCol, t);
+                    drawMuscleGlow(ctx, (px + sx) / 2 + 8, (py + sy) / 2 + 4, 12, 18, lean, t);
+                    drawHead(ctx, sx + Math.sin(lean) * 14, sy - Math.cos(lean) * 14);
+                    drawLimb(ctx, px, py, 232, 152, 11, bodyCol);
+                    drawLimb(ctx, 232, 152, 232, 200, 10, bodyCol);
+                    drawForceArrow(ctx, 225, 68, 258, 110, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'seated_row':
+                case 'low_row':
+                case 'face_pull': {
+                    drawWeightStack(ctx, 345, 195, t);
+                    ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(310, 30); ctx.lineTo(310, 205); ctx.stroke();
+                    if (anim !== 'face_pull') {
+                        drawMachineBox(ctx, 105, 152, 65, 12, 4, '#3f3f46');
+                        if (anim === 'seated_row') drawMachineBox(ctx, 156, 92, 10, 52, 4, '#3b82f6'); // apoio peito
+                    }
+                    const isFace = anim === 'face_pull';
+                    const torsoTopY = isFace ? 76 : 92;
+                    drawHead(ctx, 134, torsoTopY - 14);
+                    drawLimb(ctx, 134, torsoTopY, 134, 146, 14, bodyCol, t);
+                    drawMuscleGlow(ctx, 128, torsoTopY + 24, 12, 20, 0, t);
+                    if (isFace) {
+                        drawLimb(ctx, 134, 146, 134, 202, 12, bodyCol);
+                    } else {
+                        drawLimb(ctx, 134, 146, 185, 158, 11, bodyCol);
+                        drawLimb(ctx, 185, 158, 215, 184, 10, bodyCol);
+                    }
+                    const pullY = isFace ? 66 : 116;
+                    const handX = lerp(225, 152, t);
+                    const elbowX = lerp(180, 105, t);
+                    // Cabo
+                    ctx.strokeStyle = '#71717a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(310, pullY); ctx.lineTo(handX, pullY); ctx.stroke();
+                    drawLimb(ctx, 136, torsoTopY + 10, elbowX, pullY + 6, 9, bodyCol);
+                    drawLimb(ctx, elbowX, pullY + 6, handX, pullY, 8, bodyCol);
+                    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(handX, pullY, 6, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 240, pullY - 26, 180, pullY - 26, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'biceps_scott':
+                case 'biceps_hammer': {
+                    drawWeightStack(ctx, 340, 195, t);
+                    if (anim === 'biceps_scott') {
+                        ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+                        ctx.beginPath(); ctx.moveTo(165, 158); ctx.lineTo(205, 110); ctx.stroke();
+                    }
+                    drawHead(ctx, 150, 66);
+                    drawLimb(ctx, 150, 80, 150, 145, 14, bodyCol);
+                    drawLimb(ctx, 150, 145, 150, 200, 12, bodyCol);
+                    const exX = anim === 'biceps_scott' ? 188 : 158;
+                    const exY = anim === 'biceps_scott' ? 124 : 122;
+                    drawLimb(ctx, 152, 90, exX, exY, 9, bodyCol, t);
+                    drawMuscleGlow(ctx, (152 + exX) / 2 + 4, (90 + exY) / 2 - 4, 12, 8, 0.6, t);
+                    const ang = lerp(0.55, -1.25, t);
+                    const hx = exX + Math.cos(ang) * 48;
+                    const hy = exY + Math.sin(ang) * 48;
+                    drawLimb(ctx, exX, exY, hx, hy, 8, bodyCol);
+                    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 248, 138, 224, 82, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'hip_abduction': {
+                    // Vista frontal
+                    drawMachineBox(ctx, 158, 108, 84, 16, 6, '#3f3f46');
+                    drawMuscleGlow(ctx, 166, 116, 16, 14, 0, t);
+                    drawMuscleGlow(ctx, 234, 116, 16, 14, 0, t);
+                    const ang = lerp(0.08, 0.55, t);
+                    const lx = 176 - Math.sin(ang) * 76;
+                    const ly = 116 + Math.cos(ang) * 76;
+                    const rx = 224 + Math.sin(ang) * 76;
+                    const ry = 116 + Math.cos(ang) * 76;
+                    drawLimb(ctx, 176, 116, lx, ly, 12, bodyCol, t * 0.7);
+                    drawLimb(ctx, 224, 116, rx, ry, 12, bodyCol, t * 0.7);
+                    // Almofadas laterais
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath(); ctx.arc(lx - 8, ly - 10, 8, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(rx + 8, ry - 10, 8, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 148, 165, 105, 165, 0.5 + 0.5 * t);
+                    drawForceArrow(ctx, 252, 165, 295, 165, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'hip_thrust': {
+                    // Banco apoio costas
+                    drawMachineBox(ctx, 86, 118, 44, 86, 6, '#3f3f46');
+                    const hipY = lerp(168, 116, t);
+                    const shX = 128, shY = 122;
+                    const hx = 192, hy = hipY;
+                    const kx = 258, ky = lerp(128, 118, t);
+                    drawHead(ctx, 108, 108);
+                    drawLimb(ctx, shX, shY, hx, hy, 14, bodyCol);
+                    drawLimb(ctx, hx, hy, kx, ky, 12, bodyCol, t);
+                    drawMuscleGlow(ctx, hx, hy + 4, 20, 14, 0, t);
+                    drawLimb(ctx, kx, ky, 260, 198, 11, bodyCol);
+                    // Cinto
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath(); ctx.arc(hx, hy - 8, 8, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 192, 92, 192, 48, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'external_rotation': {
+                    // Vista superior para rotação externa do ombro direito
+                    drawHead(ctx, 200, 105, 16);
+                    drawLimb(ctx, 170, 115, 230, 115, 14, bodyCol);
+                    drawMuscleGlow(ctx, 228, 116, 15, 12, 0, t);
+                    const ang = lerp(-1.1, 0.65, t);
+                    const ex = 232, ey = 122;
+                    const hx = ex + Math.cos(ang) * 58;
+                    const hy = ey + Math.sin(ang) * 58;
+                    ctx.strokeStyle = '#71717a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(85, 110); ctx.lineTo(hx, hy); ctx.stroke();
+                    drawLimb(ctx, ex, ey, hx, hy, 9, bodyCol, t * 0.6);
+                    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, Math.PI * 2); ctx.fill();
+                    drawForceArrow(ctx, 268, 72, 310, 120, 0.5 + 0.5 * t);
+                    break;
+                }
+                case 'warmup_bike':
+                default: {
+                    // Bicicleta ergométrica simplificada
+                    ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(235, 162, 26, 0, Math.PI * 2); ctx.stroke();
+                    drawMachineBox(ctx, 145, 134, 34, 10, 4, '#3f3f46'); // selim
+                    drawHead(ctx, 166, 62);
+                    drawLimb(ctx, 166, 76, 162, 128, 13, bodyCol);
+                    const pedAng = phase * Math.PI * 2;
+                    const px = 235 + Math.cos(pedAng) * 18;
+                    const py = 162 + Math.sin(pedAng) * 18;
+                    const kx = (162 + px) / 2 + 12;
+                    const ky = (128 + py) / 2 - 14;
+                    drawLimb(ctx, 162, 128, kx, ky, 11, bodyCol, 0.4);
+                    drawLimb(ctx, kx, ky, px, py, 9, bodyCol);
+                    break;
+                }
+            }
+
+            // Etiquetas superiores (Músculo Ativo e Fase)
+            ctx.fillStyle = 'rgba(17, 17, 20, 0.88)';
+            ctx.beginPath(); ctx.roundRect(10, 10, 185, 26, 8); ctx.fill();
+            ctx.fillStyle = '#34d399';
+            ctx.font = '700 10px Inter, sans-serif';
+            ctx.fillText(`● ${(ex.muscles || 'Músculo Principal').slice(0, 26)}`, 18, 26);
+
+            ctx.fillStyle = 'rgba(17, 17, 20, 0.88)';
+            ctx.beginPath(); ctx.roundRect(245, 10, 145, 26, 8); ctx.fill();
+            ctx.fillStyle = '#60a5fa';
+            ctx.textAlign = 'right';
+            ctx.fillText(phaseLabel, 382, 26);
+            ctx.textAlign = 'left';
+
+            ctx.restore();
+        }
+
+        function startCanvasLoop() {
+            stopCanvasLoop();
+            state.execModal.lastTs = performance.now();
+            function tick(ts) {
+                if (!state.execModal.open || state.execModal.tab !== 'anim') return;
+                const dt = (ts - state.execModal.lastTs) / 1000;
+                state.execModal.lastTs = ts;
+
+                if (state.execModal.playing && state.execModal.stepMode === null) {
+                    // 1 ciclo completo dura 3.2s em 1x
+                    state.execModal.phase = (state.execModal.phase + (dt * state.execModal.speed) / 3.2) % 1;
+                }
+                const canvas = document.getElementById('exec-canvas');
+                renderExerciseCanvas(canvas, state.execModal.exercise, state.execModal.phase);
+                state.execModal.rafId = requestAnimationFrame(tick);
+            }
+            state.execModal.rafId = requestAnimationFrame(tick);
+        }
+
+        function stopCanvasLoop() {
+            if (state.execModal.rafId) {
+                cancelAnimationFrame(state.execModal.rafId);
+                state.execModal.rafId = null;
+            }
+        }
+
+        // =========================================================================
+        // 5. MODAL DE EXECUÇÃO (ANIMAÇÃO + YOUTUBE + CHECKLIST)
+        // =========================================================================
+        function openExecutionModalByObj(exObj) {
+            state.execModal.open = true;
+            state.execModal.exercise = exObj;
+            state.execModal.tab = 'anim';
+            state.execModal.playing = true;
+            state.execModal.speed = 1;
+            state.execModal.stepMode = null;
+            state.execModal.phase = 0;
+
+            document.getElementById('exec-title').textContent = exObj.name;
+            document.getElementById('execution-modal').classList.remove('hidden');
+            switchExecTab('anim');
+        }
+
+        window.openWarmupExecution = function(warmupId) {
+            const w = DEFAULT_WARMUP.find(i => i.id === warmupId);
+            if (w) openExecutionModalByObj(w);
+        };
+
+        window.openExecutionModal = function(routineId, exId) {
+            const r = state.routines.find(item => item.id === routineId);
+            if (!r) return;
+            const ex = r.exercises.find(e => e.id === exId);
+            if (ex) openExecutionModalByObj(ex);
+        };
+
+        window.closeExecutionModal = function() {
+            state.execModal.open = false;
+            stopCanvasLoop();
+            document.getElementById('execution-modal').classList.add('hidden');
+        };
+
+        window.switchExecTab = function(tab) {
+            state.execModal.tab = tab;
+            ['anim', 'video', 'guide'].forEach(t => {
+                const btn = document.getElementById(`exec-tab-${t}`);
+                if (t === tab) {
+                    btn.className = 'py-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition-colors';
+                } else {
+                    btn.className = 'py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-colors';
+                }
+            });
+            if (tab !== 'anim') stopCanvasLoop();
+            renderExecModalBody();
+            if (tab === 'anim') startCanvasLoop();
+        };
+
+        function renderExecModalBody() {
+            const ex = state.execModal.exercise;
+            const body = document.getElementById('exec-body');
+            if (!ex || !body) return;
+
+            const steps = ex.steps || {
+                start: 'Posicione-se com a coluna neutra e ajustes confortáveis na máquina.',
+                contract: 'Execute a força de forma controlada expirando no esforço.',
+                return: 'Retorne lentamente sem soltar o peso.'
+            };
+
+            if (state.execModal.tab === 'anim') {
+                const stepTexts = [steps.start, steps.contract, steps.return];
+                const currentStepIdx = state.execModal.stepMode;
+                const activeInstruction = currentStepIdx !== null
+                    ? stepTexts[currentStepIdx]
+                    : 'Use os botões de Passo a Passo abaixo para pausar em cada fase ou ative 0,5x (Câmera Lenta) para observar os detalhes.';
+
+                body.innerHTML = `
+                    <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-surface-950">
+                        <canvas id="exec-canvas" class="w-full h-[200px] sm:h-[220px] block"></canvas>
+                    </div>
+
+                    <!-- Controles Play/Pause e Velocidade -->
+                    <div class="flex items-center justify-between gap-2 bg-surface-950 border border-zinc-800 rounded-2xl p-2.5">
+                        <button onclick="toggleExecPlay()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5">
+                            ${state.execModal.playing && state.execModal.stepMode === null ? '⏸ Pausar' : '▶ Play'}
+                        </button>
+                        <div class="flex items-center gap-1">
+                            ${[0.5, 1, 1.5].map(spd => `
+                                <button onclick="setExecSpeed(${spd})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.execModal.speed === spd ? 'bg-zinc-700 text-white' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}">
+                                    ${spd === 0.5 ? '0,5x Lenta' : spd + 'x'}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Controles Passo a Passo -->
+                    <div class="space-y-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Passo a Passo (toque para pausar na pose)</p>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setExecStep(0)" class="py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-colors ${currentStepIdx === 0 ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300' : 'bg-surface-950 border-zinc-800 text-zinc-300'}">
+                                1. Posição Inicial
+                            </button>
+                            <button onclick="setExecStep(1)" class="py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-colors ${currentStepIdx === 1 ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300' : 'bg-surface-950 border-zinc-800 text-zinc-300'}">
+                                2. Contração
+                            </button>
+                            <button onclick="setExecStep(2)" class="py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-colors ${currentStepIdx === 2 ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300' : 'bg-surface-950 border-zinc-800 text-zinc-300'}">
+                                3. Retorno
+                            </button>
+                        </div>
+                        <div class="p-3 rounded-xl bg-surface-950 border border-zinc-800 text-xs text-zinc-200 leading-relaxed">
+                            ${activeInstruction}
+                        </div>
+                    </div>
+
+                    <!-- Resumo do Aparelho -->
+                    <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-blue-300">Aparelho na Academia</p>
+                            <p class="text-xs font-bold text-white mt-0.5">${ex.machine}</p>
+                        </div>
+                        <button onclick="switchExecTab('video')" class="shrink-0 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold">
+                            Ver Vídeo ▶
+                        </button>
+                    </div>
+                `;
+            } else if (state.execModal.tab === 'video') {
+                const savedVidId = state.videos[ex.id];
+                const searchQuery = encodeURIComponent(`${ex.name} ${ex.machine} execução correta academia`);
+                const ytSearchUrl = `https://www.youtube.com/results?search_query=${searchQuery}`;
+
+                body.innerHTML = `
+                    <!-- Busca Direta no YouTube -->
+                    <a href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer"
+                        class="w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-red-900/30 transition-all">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        Assistir execução real no YouTube
+                    </a>
+
+                    ${savedVidId ? `
+                        <div class="space-y-2.5">
+                            <div class="aspect-video w-full rounded-2xl overflow-hidden border border-zinc-800 bg-black">
+                                <iframe class="w-full h-full" src="https://www.youtube.com/embed/${savedVidId}" title="Execução ${ex.name}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                            <div class="flex justify-end">
+                                <button onclick="removeSavedVideo('${ex.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold">
+                                    Remover vídeo salvo
+                                </button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="p-4 rounded-2xl bg-surface-950 border border-zinc-800 text-center space-y-1">
+                            <p class="text-xs font-semibold text-zinc-200">Nenhum vídeo salvo para este exercício</p>
+                            <p class="text-[11px] text-zinc-400">Abra a busca acima, copie o link de um vídeo ou Shorts que você gostar e cole abaixo para deixá-lo salvo aqui.</p>
+                        </div>
+                    `}
+
+                    <!-- Campo para colar link do YouTube -->
+                    <div class="bg-surface-950 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Salvar vídeo ou Shorts do YouTube</label>
+                        <div class="flex gap-2">
+                            <input id="yt-url-input" type="url" placeholder="Cole o link (youtube.com/watch?v=... ou shorts/...)"
+                                class="flex-1 bg-surface-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-blue-500">
+                            <button onclick="saveExerciseVideo('${ex.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0">
+                                Salvar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Aba Checklist de Ajuste e Proteção Articular
+                body.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="p-3.5 rounded-2xl bg-surface-950 border border-zinc-800 flex gap-3 items-start">
+                            <span class="w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center shrink-0 font-bold text-sm">🏋️</span>
+                            <div>
+                                <p class="text-[11px] uppercase font-bold text-blue-400">Aparelho na Academia</p>
+                                <p class="text-xs font-bold text-white mt-0.5">${ex.machine}</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-surface-950 border border-zinc-800 flex gap-3 items-start">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center shrink-0 font-bold text-sm">⚙️</span>
+                            <div>
+                                <p class="text-[11px] uppercase font-bold text-indigo-400">Como Regular a Máquina</p>
+                                <p class="text-xs text-zinc-200 mt-0.5 leading-relaxed">${ex.setup || 'Ajuste banco e apoios mantendo articulações alinhadas.'}</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-surface-950 border border-zinc-800 flex gap-3 items-start">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0 font-bold text-sm">🎯</span>
+                            <div>
+                                <p class="text-[11px] uppercase font-bold text-emerald-400">Foco na Execução e Respiração</p>
+                                <p class="text-xs text-zinc-200 mt-0.5 leading-relaxed">${ex.focus || 'Expire no esforço e controle o retorno em 2 a 3 segundos.'}</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex gap-3 items-start">
+                            <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 font-bold text-sm">⚠️</span>
+                            <div>
+                                <p class="text-[11px] uppercase font-bold text-amber-300">Erro a Evitar / Cuidado Articular</p>
+                                <p class="text-xs text-amber-100/90 mt-0.5 leading-relaxed">${ex.care}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        window.toggleExecPlay = function() {
+            if (state.execModal.stepMode !== null) {
+                state.execModal.stepMode = null;
+                state.execModal.playing = true;
+            } else {
+                state.execModal.playing = !state.execModal.playing;
+            }
+            renderExecModalBody();
+            if (state.execModal.tab === 'anim') startCanvasLoop();
+        };
+
+        window.setExecSpeed = function(spd) {
+            state.execModal.speed = spd;
+            state.execModal.stepMode = null;
+            state.execModal.playing = true;
+            renderExecModalBody();
+            startCanvasLoop();
+        };
+
+        window.setExecStep = function(stepIdx) {
+            state.execModal.stepMode = stepIdx;
+            state.execModal.playing = false;
+            const phases = [0.02, 0.50, 0.80];
+            state.execModal.phase = phases[stepIdx];
+            renderExecModalBody();
+            const canvas = document.getElementById('exec-canvas');
+            renderExerciseCanvas(canvas, state.execModal.exercise, state.execModal.phase);
+        };
+
+        window.saveExerciseVideo = function(exId) {
+            const input = document.getElementById('yt-url-input');
+            const vidId = extractYouTubeId(input ? input.value : '');
+            if (!vidId) {
+                showToast('Link inválido. Cole um link do YouTube ou Shorts.');
+                return;
+            }
+            state.videos[exId] = vidId;
+            saveVideos();
+            showToast('Vídeo salvo neste exercício!');
+            renderExecModalBody();
+        };
+
+        window.removeSavedVideo = function(exId) {
+            delete state.videos[exId];
+            saveVideos();
+            showToast('Vídeo removido.');
+            renderExecModalBody();
+        };
+
+        // =========================================================================
+        // 6. NAVEGAÇÃO E ABAS PRINCIPAIS
+        // =========================================================================
+        window.switchTab = function(tab) {
+            state.currentTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-500');
+                btn.classList.add('text-zinc-400');
+            });
+            const active = document.getElementById(`nav-${tab}`);
+            if (active) {
+                active.classList.remove('text-zinc-400');
+                active.classList.add('text-blue-500');
+            }
+            renderCurrentTab();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function renderCurrentTab() {
+            const c = document.getElementById('main-content');
+            if (state.currentTab === 'treinar') renderTreinarTab(c);
+            else if (state.currentTab === 'historico') renderHistoricoTab(c);
+            else if (state.currentTab === 'progresso') renderProgressoTab(c);
+            else if (state.currentTab === 'rotinas') renderRotinasTab(c);
+        }
+
+        // =========================================================================
+        // 7. ABA TREINAR
+        // =========================================================================
+        function renderTreinarTab(container) {
+            const last = state.history[0];
+            const colorMap = {
+                blue: 'from-blue-600/20 to-blue-900/10 border-blue-500/30 text-blue-400',
+                indigo: 'from-indigo-600/20 to-indigo-900/10 border-indigo-500/30 text-indigo-400',
+                emerald: 'from-emerald-600/20 to-emerald-900/10 border-emerald-500/30 text-emerald-400',
+                amber: 'from-amber-600/20 to-amber-900/10 border-amber-500/30 text-amber-400'
+            };
+
+            container.innerHTML = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-medium text-zinc-400">Treinos Concluídos</p>
+                        <p class="text-2xl font-extrabold text-white mt-0.5">${state.history.length}</p>
+                        <p class="text-[11px] text-emerald-400 font-medium mt-1">Meta: 4x na semana</p>
+                    </div>
+                    <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-medium text-zinc-400">Última Sessão</p>
+                        <p class="text-sm font-bold text-white mt-1 truncate">${last ? last.routineName : 'Nenhum registro'}</p>
+                        <p class="text-[11px] text-zinc-400 mt-1">${last ? formatDateBR(last.timestamp) : 'Comece hoje!'}</p>
+                    </div>
+                </div>
+
+                <!-- Aquecimento Padrão -->
+                <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Aquecimento Padrão (Antes dos Treinos)</h2>
+                    </div>
+                    <div class="space-y-2">
+                        ${DEFAULT_WARMUP.map(w => `
+                            <div class="flex items-center justify-between bg-surface-950/80 border border-zinc-800/70 rounded-xl p-2.5">
+                                <div class="pr-2 min-w-0">
+                                    <p class="text-xs font-semibold text-zinc-100 truncate">${w.name} <span class="text-blue-400">(${w.target})</span></p>
+                                    <p class="text-[11px] text-zinc-400 truncate mt-0.5">Aparelho: ${w.machine}</p>
+                                </div>
+                                <button onclick="openWarmupExecution('${w.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-blue-400">
+                                    Ver Execução
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Treinos A, B, C, D -->
+                <div class="space-y-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Sua Divisão Semanal</h2>
+                    ${state.routines.map(r => `
+                        <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl overflow-hidden">
+                            <div class="p-4 border-b border-zinc-800/70 flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-gradient-to-r border ${colorMap[r.color] || colorMap.blue}">${r.name}</span>
+                                        <span class="text-xs font-medium text-zinc-400">${r.day}</span>
+                                    </div>
+                                    <h3 class="text-base font-bold text-white mt-1.5">${r.focus}</h3>
+                                    <p class="text-xs text-zinc-400 mt-0.5">${r.exercises.length} exercícios • + 25–30 min Cardio</p>
+                                </div>
+                                <button onclick="startWorkout('${r.id}')" class="shrink-0 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-900/30 transition-all">
+                                    Iniciar
+                                </button>
+                            </div>
+                            <div class="p-3 space-y-2 bg-surface-950/40">
+                                ${r.exercises.map((ex, i) => `
+                                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-900/80 border border-zinc-800/60">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-semibold text-zinc-100 truncate">${i + 1}. ${ex.name}</p>
+                                            <p class="text-[11px] text-blue-400 font-medium truncate mt-0.5">Aparelho: ${ex.machine}</p>
+                                            <p class="text-[11px] text-zinc-400 mt-0.5">${ex.sets} séries × ${ex.reps} reps ${state.videos[ex.id] ? '• <span class="text-red-400">Vídeo salvo</span>' : ''}</p>
+                                        </div>
+                                        <button onclick="openExecutionModal('${r.id}', '${ex.id}')" class="shrink-0 px-2.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200 flex items-center gap-1">
+                                            <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            Ver Execução
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 8. TREINO ATIVO (REGISTRO DE SÉRIES, CARGAS, DESCANSO E CARDIO)
+        // =========================================================================
+        window.startWorkout = function(routineId) {
+            if (state.activeWorkout) {
+                openDialog(
+                    'Treino em andamento',
+                    `Você já tem o <strong>${state.activeWorkout.name}</strong> aberto. Deseja voltar para ele ou iniciar um novo?`,
+                    [
+                        { label: 'Voltar ao atual', cls: 'bg-blue-600 text-white', action: () => { closeDialog(); openActiveWorkoutView(); } },
+                        { label: 'Iniciar novo', cls: 'bg-red-600/20 text-red-400 border border-red-500/30', action: () => { closeDialog(); createNewActiveWorkout(routineId); } }
+                    ]
+                );
+                return;
+            }
+            createNewActiveWorkout(routineId);
+        };
+
+        function createNewActiveWorkout(routineId) {
+            const routine = state.routines.find(r => r.id === routineId);
+            if (!routine) return;
+
+            const exercises = routine.exercises.map(ex => {
+                const prev = getLastPerformance(ex.id);
+                const setsData = [];
+                for (let i = 0; i < ex.sets; i++) {
+                    const ps = prev && prev[i] ? prev[i] : null;
+                    setsData.push({
+                        weight: ps ? ps.weight : '',
+                        reps: ps ? ps.reps : '',
+                        prevText: ps ? `${ps.weight || 0}kg×${ps.reps || 0}` : '—',
+                        done: false
+                    });
+                }
+                return { ...ex, setsData, note: '' };
+            });
+
+            state.activeWorkout = {
+                routineId: routine.id,
+                name: `${routine.name} — ${routine.focus}`,
+                shortName: routine.name,
+                startTime: Date.now(),
+                warmupDone: {},
+                exercises,
+                cardio: { type: 'Bicicleta Ergométrica', minutes: 25, intensity: 'Moderada', done: false },
+                notes: ''
+            };
+
+            if (state.activeTimerInterval) clearInterval(state.activeTimerInterval);
+            state.activeTimerInterval = setInterval(updateActiveTimers, 1000);
+            openActiveWorkoutView();
+        }
+
+        function updateActiveTimers() {
+            if (!state.activeWorkout) return;
+            const elapsed = Math.floor((Date.now() - state.activeWorkout.startTime) / 1000);
+            const f = formatTime(elapsed);
+            const el = document.getElementById('active-timer');
+            const bt = document.getElementById('banner-workout-timer');
+            if (el) el.textContent = f;
+            if (bt) bt.textContent = `${f} • Toque para voltar`;
+        }
+
+        window.openActiveWorkoutView = function() {
+            if (!state.activeWorkout) return;
+            document.getElementById('active-title').textContent = state.activeWorkout.shortName;
+            document.getElementById('active-banner').classList.add('hidden');
+            document.getElementById('active-workout-overlay').classList.remove('hidden');
+            renderActiveWorkoutBody();
+            updateActiveTimers();
+        };
+
+        window.minimizeActiveWorkout = function() {
+            document.getElementById('active-workout-overlay').classList.add('hidden');
+            if (state.activeWorkout) {
+                document.getElementById('banner-workout-title').textContent = state.activeWorkout.name;
+                document.getElementById('active-banner').classList.remove('hidden');
+            }
+        };
+
+        function renderActiveWorkoutBody() {
+            const w = state.activeWorkout;
+            if (!w) return;
+            const body = document.getElementById('active-workout-body');
+            const warmups = DEFAULT_WARMUP.filter(item => item.days.includes(w.routineId));
+
+            body.innerHTML = `
+                <!-- Aquecimento -->
+                <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Aquecimento Pré-Treino</h3>
+                    ${warmups.map(item => {
+                        const ok = !!w.warmupDone[item.id];
+                        return `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${ok ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-surface-950 border-zinc-800'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <button onclick="toggleWarmup('${item.id}')" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${ok ? 'bg-emerald-500 text-white' : 'bg-zinc-800 text-zinc-500'}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                </button>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-semibold ${ok ? 'line-through text-zinc-400' : 'text-zinc-100'} truncate">${item.name} (${item.target})</p>
+                                    <p class="text-[11px] text-zinc-400 truncate">${item.machine}</p>
+                                </div>
+                            </div>
+                            <button onclick="openWarmupExecution('${item.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-zinc-800 text-[11px] font-semibold text-blue-400">Ver</button>
+                        </div>`;
+                    }).join('')}
+                </div>
+
+                <!-- Configurador Rápido de Descanso -->
+                <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-zinc-300">Descanso automático:</span>
+                    <div class="flex items-center gap-1.5">
+                        ${[60, 75, 90].map(sec => `
+                            <button onclick="setDefaultRest(${sec})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.settings.defaultRest === sec ? 'bg-blue-600 text-white' : 'bg-zinc-800 text-zinc-300'}">${sec}s</button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Exercícios -->
+                ${w.exercises.map((ex, exIdx) => `
+                    <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-bold text-white">${exIdx + 1}. ${ex.name}</h3>
+                                <p class="text-xs font-semibold text-blue-400 mt-0.5">Aparelho: ${ex.machine}</p>
+                                <p class="text-[11px] text-amber-300/90 mt-1">⚠ ${ex.care}</p>
+                            </div>
+                            <button onclick="openExecutionModal('${w.routineId}', '${ex.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200">
+                                Ver Execução
+                            </button>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="grid grid-cols-12 gap-1.5 text-[10px] uppercase font-bold text-zinc-500 px-1">
+                                <div class="col-span-2 text-center">Série</div>
+                                <div class="col-span-3 text-center">Anterior</div>
+                                <div class="col-span-3 text-center">Peso (kg)</div>
+                                <div class="col-span-2 text-center">Reps</div>
+                                <div class="col-span-2 text-center">OK</div>
+                            </div>
+                            ${ex.setsData.map((s, sIdx) => `
+                                <div class="grid grid-cols-12 gap-1.5 items-center p-1.5 rounded-xl border ${s.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-surface-950 border-zinc-800/80'}">
+                                    <div class="col-span-2 text-center text-xs font-bold ${s.done ? 'text-emerald-400' : 'text-zinc-400'}">${sIdx + 1}</div>
+                                    <div class="col-span-3 text-center text-[11px] text-zinc-400">${s.prevText}</div>
+                                    <div class="col-span-3">
+                                        <input type="number" step="0.5" inputmode="decimal" value="${s.weight}" placeholder="kg"
+                                            onchange="updateSetInput(${exIdx}, ${sIdx}, 'weight', this.value)"
+                                            class="w-full bg-surface-900 border border-zinc-700 focus:border-blue-500 rounded-lg py-2 text-center text-xs font-bold text-white outline-none">
+                                    </div>
+                                    <div class="col-span-2">
+                                        <input type="number" inputmode="numeric" value="${s.reps}" placeholder="${ex.reps.split('–')[0]}"
+                                            onchange="updateSetInput(${exIdx}, ${sIdx}, 'reps', this.value)"
+                                            class="w-full bg-surface-900 border border-zinc-700 focus:border-blue-500 rounded-lg py-2 text-center text-xs font-bold text-white outline-none">
+                                    </div>
+                                    <div class="col-span-2 flex justify-center">
+                                        <button onclick="toggleSetDone(${exIdx}, ${sIdx})" class="w-9 h-9 rounded-lg flex items-center justify-center ${s.done ? 'bg-emerald-500 text-white' : 'bg-zinc-800 text-zinc-400'}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <button onclick="addExtraSet(${exIdx})" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200">+ Série</button>
+                            ${ex.setsData.length > 1 ? `<button onclick="removeLastSet(${exIdx})" class="px-2.5 py-1.5 rounded-lg bg-zinc-800/70 hover:bg-red-500/20 text-[11px] font-semibold text-zinc-400 hover:text-red-400">- Série</button>` : ''}
+                            <input type="text" value="${ex.note || ''}" placeholder="Nota (ex: banco 3)..."
+                                onchange="state.activeWorkout.exercises[${exIdx}].note = this.value"
+                                class="flex-1 bg-surface-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none">
+                        </div>
+                    </div>
+                `).join('')}
+
+                <!-- Cardio Pós-Treino -->
+                <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Cardio Pós-Treino (25–30 min)</h3>
+                            <p class="text-[11px] text-zinc-400">Sem impacto para preservar joelhos e quadris</p>
+                        </div>
+                        <button onclick="toggleCardioDone()" class="px-3 py-2 rounded-xl text-xs font-bold ${w.cardio.done ? 'bg-emerald-500 text-white' : 'bg-zinc-800 text-zinc-300'}">
+                            ${w.cardio.done ? 'Feito ✓' : 'Marcar'}
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <select onchange="state.activeWorkout.cardio.type = this.value" class="bg-surface-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
+                            <option value="Bicicleta Ergométrica" ${w.cardio.type === 'Bicicleta Ergométrica' ? 'selected' : ''}>Bicicleta Ergométrica</option>
+                            <option value="Elíptico (Transport)" ${w.cardio.type === 'Elíptico (Transport)' ? 'selected' : ''}>Elíptico (Transport)</option>
+                            <option value="Esteira com Inclinação (4–8%)" ${w.cardio.type === 'Esteira com Inclinação (4–8%)' ? 'selected' : ''}>Esteira Inclinada (4–8%)</option>
+                        </select>
+                        <input type="number" value="${w.cardio.minutes}" onchange="state.activeWorkout.cardio.minutes = this.value" placeholder="Minutos"
+                            class="bg-surface-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
+                        <select onchange="state.activeWorkout.cardio.intensity = this.value" class="bg-surface-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
+                            <option value="Leve" ${w.cardio.intensity === 'Leve' ? 'selected' : ''}>Leve</option>
+                            <option value="Moderada" ${w.cardio.intensity === 'Moderada' ? 'selected' : ''}>Moderada</option>
+                            <option value="Intensa" ${w.cardio.intensity === 'Intensa' ? 'selected' : ''}>Intensa</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notas Gerais -->
+                <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-2">
+                    <label class="text-xs font-bold text-zinc-300">Observações da Sessão</label>
+                    <textarea rows="2" placeholder="Como se sentiu nos joelhos, quadris e ombro direito?"
+                        onchange="state.activeWorkout.notes = this.value"
+                        class="w-full bg-surface-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-200 outline-none">${w.notes || ''}</textarea>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <button onclick="confirmFinishWorkout()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-2xl">
+                        Finalizar e Salvar Treino
+                    </button>
+                    <button onclick="confirmCancelWorkout()" class="w-full py-2.5 bg-red-500/10 text-red-400 text-xs font-semibold rounded-xl border border-red-500/20">
+                        Cancelar Treino
+                    </button>
+                </div>
+            `;
+        }
+
+        window.toggleWarmup = function(id) {
+            state.activeWorkout.warmupDone[id] = !state.activeWorkout.warmupDone[id];
+            renderActiveWorkoutBody();
+        };
+        window.setDefaultRest = function(sec) {
+            state.settings.defaultRest = sec;
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+            startRestTimer(sec);
+            renderActiveWorkoutBody();
+        };
+        window.updateSetInput = function(exIdx, sIdx, field, val) {
+            state.activeWorkout.exercises[exIdx].setsData[sIdx][field] = val;
+        };
+        window.toggleSetDone = function(exIdx, sIdx) {
+            const set = state.activeWorkout.exercises[exIdx].setsData[sIdx];
+            set.done = !set.done;
+            if (set.done) startRestTimer(state.settings.defaultRest || 75);
+            renderActiveWorkoutBody();
+        };
+        window.addExtraSet = function(exIdx) {
+            const ex = state.activeWorkout.exercises[exIdx];
+            const last = ex.setsData[ex.setsData.length - 1];
+            ex.setsData.push({ weight: last ? last.weight : '', reps: last ? last.reps : '', prevText: 'Extra', done: false });
+            renderActiveWorkoutBody();
+        };
+        window.removeLastSet = function(exIdx) {
+            const ex = state.activeWorkout.exercises[exIdx];
+            if (ex.setsData.length > 1) ex.setsData.pop();
+            renderActiveWorkoutBody();
+        };
+        window.toggleCardioDone = function() {
+            state.activeWorkout.cardio.done = !state.activeWorkout.cardio.done;
+            renderActiveWorkoutBody();
+        };
+
+        // Timer de Descanso
+        window.startRestTimer = function(seconds) {
+            stopRestTimer();
+            state.restTimer.active = true;
+            state.restTimer.total = seconds;
+            state.restTimer.remaining = seconds;
+            document.getElementById('rest-timer-bar').classList.remove('hidden');
+            updateRestTimerUI();
+            state.restTimer.interval = setInterval(() => {
+                state.restTimer.remaining--;
+                if (state.restTimer.remaining <= 0) {
+                    playGentleBeep();
+                    stopRestTimer();
+                    showToast('Descanso concluído! Hora da próxima série.');
+                } else updateRestTimerUI();
+            }, 1000);
+        };
+        window.adjustRestTimer = function(delta) {
+            if (!state.restTimer.active) return;
+            state.restTimer.remaining = Math.max(5, state.restTimer.remaining + delta);
+            state.restTimer.total = Math.max(state.restTimer.total, state.restTimer.remaining);
+            updateRestTimerUI();
+        };
+        window.stopRestTimer = function() {
+            if (state.restTimer.interval) clearInterval(state.restTimer.interval);
+            state.restTimer.active = false;
+            document.getElementById('rest-timer-bar').classList.add('hidden');
+        };
+        function updateRestTimerUI() {
+            document.getElementById('rest-countdown').textContent = formatTime(state.restTimer.remaining);
+            const pct = Math.max(0, Math.min(100, (state.restTimer.remaining / state.restTimer.total) * 100));
+            document.getElementById('rest-progress').style.width = `${pct}%`;
+        }
+
+        window.confirmFinishWorkout = function() {
+            const w = state.activeWorkout;
+            let doneSets = 0;
+            w.exercises.forEach(ex => ex.setsData.forEach(s => { if (s.done) doneSets++; }));
+            openDialog(
+                'Finalizar Treino?',
+                `Você marcou <strong>${doneSets} séries concluídas</strong>${w.cardio.done ? ` e <strong>${w.cardio.minutes} min de cardio</strong>` : ''}. Salvar no histórico?`,
+                [
+                    { label: 'Continuar', cls: 'bg-zinc-800 text-zinc-200', action: closeDialog },
+                    { label: 'Salvar Treino', cls: 'bg-emerald-600 text-white', action: finishAndSaveWorkout }
+                ]
+            );
+        };
+
+        function finishAndSaveWorkout() {
+            closeDialog();
+            const w = state.activeWorkout;
+            const durationSec = Math.floor((Date.now() - w.startTime) / 1000);
+            let totalVolume = 0;
+
+            const exercises = w.exercises.map(ex => ({
+                id: ex.id, name: ex.name, machine: ex.machine, note: ex.note || '',
+                sets: ex.setsData.map(s => {
+                    const kg = parseFloat(s.weight) || 0;
+                    const r = parseInt(s.reps) || 0;
+                    if (s.done) totalVolume += kg * r;
+                    return { weight: kg, reps: r, done: s.done };
+                })
+            }));
+
+            state.history.unshift({
+                id: 'wk_' + Date.now(),
+                routineId: w.routineId,
+                routineName: w.name,
+                timestamp: Date.now(),
+                durationSec,
+                totalVolume: Math.round(totalVolume),
+                cardio: { ...w.cardio },
+                notes: w.notes || '',
+                exercises
+            });
+            saveHistory();
+            cleanupActiveWorkout();
+            showToast('Treino salvo no histórico!');
+            switchTab('historico');
+        }
+
+        window.confirmCancelWorkout = function() {
+            openDialog('Cancelar Treino?', 'Os dados desta sessão serão descartados.', [
+                { label: 'Voltar', cls: 'bg-zinc-800 text-zinc-200', action: closeDialog },
+                { label: 'Descartar', cls: 'bg-red-600 text-white', action: () => { closeDialog(); cleanupActiveWorkout(); } }
+            ]);
+        };
+
+        function cleanupActiveWorkout() {
+            if (state.activeTimerInterval) clearInterval(state.activeTimerInterval);
+            stopRestTimer();
+            state.activeWorkout = null;
+            document.getElementById('active-workout-overlay').classList.add('hidden');
+            document.getElementById('active-banner').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 9. ABA HISTÓRICO
+        // =========================================================================
+        function renderHistoricoTab(container) {
+            if (state.history.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-8 text-center space-y-3 mt-4">
+                        <h3 class="text-sm font-bold text-white">Nenhum treino registrado ainda</h3>
+                        <p class="text-xs text-zinc-400">Inicie um treino na aba Treinar para gravar suas cargas, repetições e cardio.</p>
+                        <button onclick="switchTab('treinar')" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl">Ir para Treinar</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="space-y-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Histórico (${state.history.length})</h2>
+                    ${state.history.map(rec => {
+                        const open = state.expandedHistoryIds.has(rec.id);
+                        return `
+                        <div class="bg-surface-900 border border-zinc-800 rounded-2xl overflow-hidden">
+                            <div class="p-4 cursor-pointer" onclick="toggleHistoryExpand('${rec.id}')">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-[11px] font-medium text-blue-400">${formatDateBR(rec.timestamp)}</p>
+                                        <h3 class="text-sm font-bold text-white mt-0.5">${rec.routineName}</h3>
+                                    </div>
+                                    <span class="text-zinc-500 text-xs">${open ? '▲' : '▼'}</span>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mt-3 text-xs text-zinc-300">
+                                    <span class="px-2.5 py-1 rounded-lg bg-surface-950 border border-zinc-800">⏱ ${formatTime(rec.durationSec)}</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-surface-950 border border-zinc-800">🏋️ ${rec.totalVolume.toLocaleString('pt-BR')} kg</span>
+                                    ${rec.cardio && rec.cardio.done ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">🚴 ${rec.cardio.minutes}m ${rec.cardio.type.split(' ')[0]}</span>` : ''}
+                                </div>
+                            </div>
+                            ${open ? `
+                                <div class="px-4 pb-4 pt-2 border-t border-zinc-800 space-y-3 bg-surface-950/50">
+                                    ${rec.exercises.map(ex => {
+                                        const done = ex.sets.filter(s => s.done);
+                                        return `
+                                        <div class="text-xs">
+                                            <p class="font-bold text-zinc-100">${ex.name}</p>
+                                            <p class="text-[11px] text-zinc-500">${ex.machine}</p>
+                                            <div class="flex flex-wrap gap-1.5 mt-1">
+                                                ${done.length ? done.map((s, i) => `<span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono text-[11px]">S${i+1}: ${s.weight}kg×${s.reps}</span>`).join('') : '<span class="text-zinc-500 italic">Sem séries marcadas</span>'}
+                                            </div>
+                                            ${ex.note ? `<p class="text-[11px] text-amber-300/80 mt-1">Nota: ${ex.note}</p>` : ''}
+                                        </div>`;
+                                    }).join('')}
+                                    ${rec.notes ? `<div class="p-2.5 rounded-xl bg-surface-900 border border-zinc-800 text-xs text-zinc-300"><strong>Obs:</strong> ${rec.notes}</div>` : ''}
+                                    <div class="flex justify-end pt-1">
+                                        <button onclick="confirmDeleteHistory('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-semibold">Excluir</button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>`;
+                    }).join('')}
+                </div>`;
+        }
+
+        window.toggleHistoryExpand = function(id) {
+            if (state.expandedHistoryIds.has(id)) state.expandedHistoryIds.delete(id);
+            else state.expandedHistoryIds.add(id);
+            renderCurrentTab();
+        };
+
+        window.confirmDeleteHistory = function(id) {
+            openDialog('Excluir Registro?', 'Este treino será removido do histórico.', [
+                { label: 'Cancelar', cls: 'bg-zinc-800 text-zinc-200', action: closeDialog },
+                { label: 'Excluir', cls: 'bg-red-600 text-white', action: () => {
+                    closeDialog();
+                    state.history = state.history.filter(h => h.id !== id);
+                    saveHistory();
+                    showToast('Registro excluído.');
+                    renderCurrentTab();
+                }}
+            ]);
+        };
+
+        // =========================================================================
+        // 10. ABA PROGRESSO (GRÁFICOS DE CARGA MÁXIMA E VOLUME)
+        // =========================================================================
+        function renderProgressoTab(container) {
+            const totalVol = state.history.reduce((acc, h) => acc + (h.totalVolume || 0), 0);
+            const totalCardio = state.history.reduce((acc, h) => acc + (h.cardio && h.cardio.done ? (parseInt(h.cardio.minutes) || 0) : 0), 0);
+
+            const allEx = [];
+            state.routines.forEach(r => r.exercises.forEach(ex => {
+                if (!allEx.find(e => e.id === ex.id)) allEx.push({ id: ex.id, name: `${ex.name} (${r.id})` });
+            }));
+            if (!allEx.find(e => e.id === state.selectedProgressExercise) && allEx.length) {
+                state.selectedProgressExercise = allEx[0].id;
+            }
+
+            const maxWeightPts = [];
+            const volumePts = [];
+            [...state.history].reverse().forEach(rec => {
+                const ex = rec.exercises.find(e => e.id === state.selectedProgressExercise);
+                if (ex && ex.sets) {
+                    const done = ex.sets.filter(s => s.done);
+                    const maxW = Math.max(0, ...done.map(s => parseFloat(s.weight) || 0));
+                    const vol = done.reduce((a, s) => a + (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0), 0);
+                    const dt = new Date(rec.timestamp).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+                    if (maxW > 0) maxWeightPts.push({ date: dt, val: maxW });
+                    if (vol > 0) volumePts.push({ date: dt, val: Math.round(vol) });
+                }
+            });
+
+            container.innerHTML = `
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-3 text-center">
+                        <p class="text-[10px] uppercase font-bold text-zinc-400">Treinos</p>
+                        <p class="text-xl font-extrabold text-white mt-1">${state.history.length}</p>
+                        <p class="text-[10px] text-blue-400">concluídos</p>
+                    </div>
+                    <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-3 text-center">
+                        <p class="text-[10px] uppercase font-bold text-zinc-400">Volume</p>
+                        <p class="text-xl font-extrabold text-white mt-1">${totalVol >= 1000 ? (totalVol/1000).toFixed(1)+'t' : totalVol+'kg'}</p>
+                        <p class="text-[10px] text-emerald-400">acumulado</p>
+                    </div>
+                    <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-3 text-center">
+                        <p class="text-[10px] uppercase font-bold text-zinc-400">Cardio</p>
+                        <p class="text-xl font-extrabold text-white mt-1">${totalCardio}</p>
+                        <p class="text-[10px] text-amber-400">minutos</p>
+                    </div>
+                </div>
+
+                <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                    <label class="text-xs font-bold text-zinc-300">Exercício para análise:</label>
+                    <select onchange="state.selectedProgressExercise = this.value; renderCurrentTab();" class="w-full bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none">
+                        ${allEx.map(e => `<option value="${e.id}" ${e.id === state.selectedProgressExercise ? 'selected' : ''}>${e.name}</option>`).join('')}
+                    </select>
+
+                    <div>
+                        <p class="text-xs font-bold text-white mb-2">Carga Máxima (kg)</p>
+                        ${renderLineChartSVG(maxWeightPts, '#3b82f6', 'kg')}
+                    </div>
+
+                    <div class="pt-2">
+                        <p class="text-xs font-bold text-white mb-2">Volume Total no Exercício (kg)</p>
+                        ${renderLineChartSVG(volumePts, '#10b981', 'kg')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLineChartSVG(points, strokeCol, unit) {
+            if (points.length === 0) {
+                return `<div class="h-36 bg-surface-950 border border-zinc-800 rounded-xl flex items-center justify-center text-xs text-zinc-500 px-4 text-center">
+                    Salve treinos com este exercício para visualizar o gráfico.
+                </div>`;
+            }
+            const W = 360, H = 155, padL = 40, padR = 20, padT = 20, padB = 26;
+            const maxVal = Math.max(...points.map(p => p.val)) * 1.15;
+            const minVal = Math.max(0, Math.min(...points.map(p => p.val)) * 0.8);
+            const range = Math.max(1, maxVal - minVal);
+
+            const coords = points.map((p, i) => ({
+                x: points.length === 1 ? W / 2 : padL + (i / (points.length - 1)) * (W - padL - padR),
+                y: H - padB - ((p.val - minVal) / range) * (H - padT - padB),
+                ...p
+            }));
+
+            return `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-40 bg-surface-950 border border-zinc-800 rounded-xl">
+                    <line x1="${padL}" y1="${padT}" x2="${W-padR}" y2="${padT}" stroke="#27272a" stroke-dasharray="3 3"/>
+                    <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#27272a"/>
+                    <text x="${padL-6}" y="${padT+4}" text-anchor="end" fill="#71717a" font-size="9">${Math.round(maxVal)}</text>
+                    <text x="${padL-6}" y="${H-padB+3}" text-anchor="end" fill="#71717a" font-size="9">${Math.round(minVal)}</text>
+                    ${coords.length > 1 ? `<polyline fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${coords.map(c => `${c.x},${c.y}`).join(' ')}"/>` : ''}
+                    ${coords.map(c => `
+                        <circle cx="${c.x}" cy="${c.y}" r="4" fill="${strokeCol}" stroke="#09090b" stroke-width="2"/>
+                        <text x="${c.x}" y="${c.y-8}" text-anchor="middle" fill="#e4e4e7" font-size="9" font-weight="700">${c.val}${unit}</text>
+                        <text x="${c.x}" y="${H-8}" text-anchor="middle" fill="#71717a" font-size="9">${c.date}</text>
+                    `).join('')}
+                </svg>
+            `;
+        }
+
+        // =========================================================================
+        // 11. ABA ROTINAS (EDITOR + BACKUP JSON)
+        // =========================================================================
+        function renderRotinasTab(container) {
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <!-- Backup e Restauração -->
+                    <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Backup e Dados</h2>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="exportBackupJSON()" class="py-2 px-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 text-[11px] font-bold">Exportar JSON</button>
+                            <button onclick="document.getElementById('import-json-input').click()" class="py-2 px-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-[11px] font-bold">Importar JSON</button>
+                            <button onclick="confirmResetRoutines()" class="py-2 px-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] font-bold">Restaurar Padrão</button>
+                        </div>
+                    </div>
+
+                    ${state.routines.map(r => `
+                        <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">${r.name} — ${r.day}</h3>
+                                    <p class="text-xs text-zinc-400">${r.focus}</p>
+                                </div>
+                                <button onclick="openAddExerciseDialog('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 text-blue-400 text-xs font-bold">+ Exercício</button>
+                            </div>
+                            <div class="space-y-2">
+                                ${r.exercises.map((ex, idx) => `
+                                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-950 border border-zinc-800">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-semibold text-zinc-100 truncate">${ex.name}</p>
+                                            <p class="text-[11px] text-blue-400 truncate">${ex.machine}</p>
+                                            <p class="text-[11px] text-zinc-400">${ex.sets} × ${ex.reps}</p>
+                                        </div>
+                                        <div class="flex gap-1.5 shrink-0">
+                                            <button onclick="openEditExerciseDialog('${r.id}', ${idx})" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-[11px] font-semibold text-zinc-200">Editar</button>
+                                            <button onclick="deleteExerciseFromRoutine('${r.id}', ${idx})" class="px-2 py-1 rounded-lg bg-red-500/10 text-red-400 text-xs">✕</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        window.openEditExerciseDialog = function(routineId, idx) {
+            const r = state.routines.find(i => i.id === routineId);
+            const ex = r.exercises[idx];
+            openDialog('Editar Exercício', `
+                <div class="space-y-2.5">
+                    <input id="ed-name" value="${ex.name}" placeholder="Nome" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input id="ed-mach" value="${ex.machine}" placeholder="Aparelho" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="ed-sets" type="number" value="${ex.sets}" placeholder="Séries" class="bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                        <input id="ed-reps" value="${ex.reps}" placeholder="Reps" class="bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>`, [
+                { label: 'Cancelar', cls: 'bg-zinc-800 text-zinc-200', action: closeDialog },
+                { label: 'Salvar', cls: 'bg-blue-600 text-white', action: () => {
+                    ex.name = document.getElementById('ed-name').value.trim() || ex.name;
+                    ex.machine = document.getElementById('ed-mach').value.trim() || ex.machine;
+                    ex.sets = Math.max(1, parseInt(document.getElementById('ed-sets').value) || ex.sets);
+                    ex.reps = document.getElementById('ed-reps').value.trim() || ex.reps;
+                    saveRoutines();
+                    closeDialog();
+                    showToast('Exercício atualizado!');
+                    renderCurrentTab();
+                }}
+            ]);
+        };
+
+        window.openAddExerciseDialog = function(routineId) {
+            const r = state.routines.find(i => i.id === routineId);
+            openDialog(`Novo Exercício (${r.name})`, `
+                <div class="space-y-2.5">
+                    <input id="nw-name" placeholder="Nome do Exercício" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input id="nw-mach" placeholder="Nome do Aparelho" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="nw-sets" type="number" value="3" class="bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                        <input id="nw-reps" value="12–15" class="bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>`, [
+                { label: 'Cancelar', cls: 'bg-zinc-800 text-zinc-200', action: closeDialog },
+                { label: 'Adicionar', cls: 'bg-blue-600 text-white', action: () => {
+                    const name = document.getElementById('nw-name').value.trim();
+                    if (!name) return;
+                    r.exercises.push({
+                        id: 'ex_custom_' + Date.now(), name,
+                        machine: document.getElementById('nw-mach').value.trim() || 'Máquina Guiada',
+                        sets: Math.max(1, parseInt(document.getElementById('nw-sets').value) || 3),
+                        reps: document.getElementById('nw-reps').value.trim() || '12–15',
+                        rest: 75, muscles: 'Personalizado', anim: 'seated_row',
+                        setup: 'Ajuste o banco mantendo a coluna neutra.',
+                        focus: 'Movimento controlado sem trancos.',
+                        care: 'Respeite seus limites articulares.'
+                    });
+                    saveRoutines();
+                    closeDialog();
+                    showToast('Exercício adicionado!');
+                    renderCurrentTab();
+                }}
+            ]);
+        };
+
+        window.deleteExerciseFromRoutine = function(routineId, idx) {
+            const r = state.routines.find(i => i.id === routineId);
+            r.exercises.splice(idx, 1);
+            saveRoutines();
+            showToast('Exercício removido.');
+            renderCurrentTab();
+        };
+
+        window.confirmResetRoutines = function() {
+            openDialog('Restaurar Plano Padrão?', 'Suas fichas A, B, C e D voltarão ao plano original (o histórico é mantido).', [
+                { label: 'Cancelar', cls: 'bg-zinc-800 text-zinc-200', action: closeDialog },
+                { label: 'Restaurar', cls: 'bg-blue-600 text-white', action: () => {
+                    state.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+                    saveRoutines();
+                    closeDialog();
+                    showToast('Plano restaurado!');
+                    renderCurrentTab();
+                }}
+            ]);
+        };
+
+        window.exportBackupJSON = function() {
+            const data = { routines: state.routines, history: state.history, videos: state.videos, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ironcare-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            showToast('Backup JSON baixado!');
+        };
+
+        window.handleImportJSON = function(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (parsed.routines) { state.routines = parsed.routines; saveRoutines(); }
+                    if (parsed.history) { state.history = parsed.history; saveHistory(); }
+                    if (parsed.videos) { state.videos = parsed.videos; saveVideos(); }
+                    showToast('Backup importado com sucesso!');
+                    renderCurrentTab();
+                } catch {
+                    showToast('Arquivo JSON inválido.');
+                }
+            };
+            reader.readAsText(file);
+            ev.target.value = '';
+        };
+
+        // =========================================================================
+        // 12. MODAL GENÉRICO (SEM ALERT/CONFIRM)
+        // =========================================================================
+        function openDialog(title, bodyHTML, buttons) {
+            document.getElementById('dialog-title').textContent = title;
+            document.getElementById('dialog-body').innerHTML = bodyHTML;
+            const actionsEl = document.getElementById('dialog-actions');
+            actionsEl.innerHTML = '';
+            buttons.forEach(btn => {
+                const b = document.createElement('button');
+                b.className = `px-4 py-2 rounded-xl text-xs font-bold ${btn.cls}`;
+                b.textContent = btn.label;
+                b.onclick = btn.action;
+                actionsEl.appendChild(b);
+            });
+            document.getElementById('dialog-modal').classList.remove('hidden');
+        }
+        function closeDialog() { document.getElementById('dialog-modal').classList.add('hidden'); }
+
+        // Inicialização
+        loadFromStorage();
+        renderCurrentTab();
+    </script>
+</body>
+</html>
+```
