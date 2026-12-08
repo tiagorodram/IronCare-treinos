@@ -17,4 +17,361 @@
       --bg-card: #121826;
       --border-subtle: rgba(148, 163, 184, 0.14);
     }
-    * { -webkit-tap-highlight-color:
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-main);
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Header Animado */
+    .hero-header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, #0f172a 0%, #0b0f19 68%, #09121e 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(42px);
+      opacity: 0.32;
+      pointer-events: none;
+      animation: auroraFloat 9s ease-in-out infinite alternate;
+    }
+    .aurora-1 {
+      width: 190px; height: 190px;
+      top: -85px; left: -35px;
+      background: radial-gradient(circle, #3b82f6, transparent 70%);
+    }
+    .aurora-2 {
+      width: 210px; height: 210px;
+      top: -95px; right: -45px;
+      background: radial-gradient(circle, #10b981, transparent 70%);
+      animation-delay: -4.5s;
+    }
+    @keyframes auroraFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(22px, 14px) scale(1.16); }
+    }
+
+    .logo-float {
+      animation: floatLogo 3.6s ease-in-out infinite;
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.45);
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .shimmer-title {
+      background: linear-gradient(100deg, #f8fafc 20%, #60a5fa 48%, #34d399 58%, #f8fafc 82%);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerMove 5s linear infinite;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 200% center; }
+      100% { background-position: -40% center; }
+    }
+
+    .ecg-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: ecgPulse 3.2s linear infinite;
+    }
+    @keyframes ecgPulse {
+      0% { stroke-dashoffset: 420; opacity: 0.4; }
+      45% { opacity: 1; }
+      100% { stroke-dashoffset: -420; opacity: 0.35; }
+    }
+
+    /* Modais responsivos para mobile */
+    .modal-panel {
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-body-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav {
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+    main {
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b0f19] text-slate-100 antialiased">
+
+  <!-- HEADER ANIMADO -->
+  <header class="hero-header sticky top-0 z-30">
+    <div class="aurora-orb aurora-1"></div>
+    <div class="aurora-orb aurora-2"></div>
+
+    <div class="relative z-10 max-w-xl mx-auto px-4 pb-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="logo-float w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 via-blue-600 to-emerald-500 flex items-center justify-center shrink-0 border border-white/20">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="shimmer-title text-lg font-extrabold tracking-tight leading-tight truncate">IronCare Treinos</h1>
+            <p class="text-[11px] text-slate-400 truncate">Definição &amp; Proteção Articular</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 shrink-0">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
+          <span class="text-[10px] font-semibold text-emerald-300">Salvo no dispositivo</span>
+        </div>
+      </div>
+
+      <!-- Faixa dinâmica do treino do dia -->
+      <div id="todayBanner" class="mt-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-900/75 border border-slate-700/60 backdrop-blur-md">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="todayDayBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 shrink-0">Hoje</span>
+          <span id="todaySuggestion" class="text-xs text-slate-200 truncate font-medium">Carregando rotina...</span>
+        </div>
+        <button id="todayQuickStart" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white shrink-0 transition">
+          Iniciar
+        </button>
+      </div>
+    </div>
+
+    <!-- Linha ECG Animada -->
+    <svg class="w-full h-3 block opacity-80" viewBox="0 0 600 20" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.1"/>
+          <stop offset="50%" stop-color="#34d399" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,12 L190,12 L205,12 L214,4 L224,18 L234,2 L244,15 L254,12 L420,12 L434,12 L442,6 L450,17 L458,4 L466,14 L476,12 L600,12"
+            fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1.4"/>
+      <path class="ecg-path" d="M0,12 L190,12 L205,12 L214,4 L224,18 L234,2 L244,15 L254,12 L420,12 L434,12 L442,6 L450,17 L458,4 L466,14 L476,12 L600,12"
+            fill="none" stroke="url(#ecgGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-xl mx-auto px-4 pt-4">
+
+    <!-- ABA: TREINAR -->
+    <section id="tab-train" class="space-y-4">
+      <!-- Resumo -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#121826] border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400 font-medium">Treinos Concluídos</p>
+          <p id="statTotalWorkouts" class="text-2xl font-extrabold text-white mt-0.5">0</p>
+          <p class="text-[11px] text-emerald-400 font-medium mt-0.5">Meta: 4x na semana</p>
+        </div>
+        <div class="bg-[#121826] border border-slate-800 rounded-2xl p-3.5">
+          <p class="text-[11px] text-slate-400 font-medium">Última Sessão</p>
+          <p id="statLastSession" class="text-sm font-bold text-white mt-1.5 truncate">Nenhum registro</p>
+          <p id="statLastSub" class="text-[11px] text-slate-400 mt-0.5 truncate">Comece hoje!</p>
+        </div>
+      </div>
+
+      <!-- Aquecimento Padrão -->
+      <div class="bg-[#121826] border border-amber-500/25 rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Aquecimento Padrão (5–10 min)</h2>
+        </div>
+        <div id="warmupList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Divisão Semanal -->
+      <div>
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3 px-0.5">Sua Divisão Semanal</h2>
+        <div id="routinesContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ABA: HISTÓRICO -->
+    <section id="tab-history" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Histórico de Treinos</h2>
+        <span id="historyCount" class="text-xs text-slate-400">0 sessões</span>
+      </div>
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+
+    <!-- ABA: PROGRESSO -->
+    <section id="tab-progress" class="hidden space-y-4">
+      <h2 class="text-base font-bold text-white">Evolução de Cargas</h2>
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <label class="block text-xs text-slate-400 font-semibold">Selecione o exercício</label>
+        <select id="progressExerciseSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></select>
+        <div class="relative w-full h-52 bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+          <canvas id="progressChart" class="w-full h-full"></canvas>
+        </div>
+        <div id="progressSummary" class="grid grid-cols-3 gap-2 pt-1 text-center"></div>
+      </div>
+    </section>
+
+    <!-- ABA: ROTINAS & CONFIG -->
+    <section id="tab-routines" class="hidden space-y-4">
+      <h2 class="text-base font-bold text-white">Gerenciar Rotinas &amp; Backup</h2>
+
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold text-white">Tempo de Descanso Padrão</p>
+            <p class="text-xs text-slate-400">Inicia automaticamente ao concluir uma série</p>
+          </div>
+          <select id="defaultRestSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-blue-300">
+            <option value="60">60 seg</option>
+            <option value="75">75 seg</option>
+            <option value="90">90 seg</option>
+            <option value="120">120 seg</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <p class="text-sm font-bold text-white">Adicionar Exercício a uma Rotina</p>
+        <select id="addRoutineSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+        <input id="addExName" type="text" placeholder="Nome do exercício (ex.: Remada Cavalinho)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" />
+        <input id="addExMachine" type="text" placeholder="Aparelho na academia" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="addExSets" type="number" min="1" max="8" value="3" placeholder="Séries" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="addExReps" type="text" value="12-15" placeholder="Reps (ex: 12-15)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <button id="btnAddExercise" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-bold text-white transition">
+          + Adicionar Exercício
+        </button>
+      </div>
+
+      <div class="bg-[#121826] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <p class="text-sm font-bold text-white">Backup dos seus Dados</p>
+        <p class="text-xs text-slate-400">Exporte seu histórico, cargas e vídeos salvos em JSON para não perder nada ao trocar de aparelho.</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnExportBackup" class="py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+            Exportar JSON
+          </button>
+          <label class="py-2.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 text-xs font-bold text-center cursor-pointer">
+            Importar JSON
+            <input id="inputImportBackup" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="btnResetAll" class="w-full mt-1 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+          Restaurar Rotinas Padrão
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TELA DE TREINO ATIVO (OVERLAY) -->
+  <div id="activeWorkoutScreen" class="hidden fixed inset-0 z-40 bg-[#0b0f19] flex flex-col">
+    <div class="bg-[#121826] border-b border-slate-800 px-4 pb-3" style="padding-top: max(12px, env(safe-area-inset-top));">
+      <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+        <button id="btnCancelWorkout" class="text-xs font-semibold text-rose-400 px-2.5 py-1.5 rounded-lg bg-rose-500/10">Cancelar</button>
+        <div class="text-center min-w-0">
+          <p id="activeTitle" class="text-sm font-extrabold text-white truncate">Treino A</p>
+          <p id="activeTimer" class="text-xs font-mono text-emerald-400">00:00</p>
+        </div>
+        <button id="btnFinishWorkout" class="text-xs font-bold text-white px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500">Concluir</button>
+      </div>
+
+      <!-- Barra de descanso -->
+      <div id="restTimerBar" class="hidden max-w-xl mx-auto mt-2.5 flex items-center justify-between bg-blue-600/20 border border-blue-500/40 rounded-xl px-3 py-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-blue-200">Descanso:</span>
+          <span id="restTimeDisplay" class="text-base font-mono font-extrabold text-white">01:15</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustRest(-15)" class="px-2 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">-15s</button>
+          <button onclick="adjustRest(15)" class="px-2 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">+15s</button>
+          <button onclick="stopRestTimer()" class="px-2.5 py-1 rounded-lg bg-blue-600 text-xs font-bold text-white">Pular</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="activeWorkoutBody" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 max-w-xl w-full mx-auto" style="padding-bottom: calc(36px + env(safe-area-inset-bottom));">
+    </div>
+  </div>
+
+  <!-- MODAL GUIA DE EXECUÇÃO CORRETA -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="modal-panel w-full max-w-lg bg-[#121826] border border-slate-700/80 rounded-3xl shadow-2xl">
+      <!-- Cabeçalho fixo do modal -->
+      <div class="px-5 pt-4 pb-3 border-b border-slate-800 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">Guia de Execução Correta</p>
+            <h3 id="modalExName" class="text-lg font-extrabold text-white leading-tight truncate mt-0.5">Exercício</h3>
+          </div>
+          <button onclick="closeGuideModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <!-- Abas internas -->
+        <div class="grid grid-cols-3 gap-1.5 mt-3 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <button id="mtab-anim" onclick="switchModalTab('anim')" class="py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Animação 2D</button>
+          <button id="mtab-video" onclick="switchModalTab('video')" class="py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Vídeo YouTube</button>
+          <button id="mtab-check" onclick="switchModalTab('check')" class="py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Checklist</button>
+        </div>
+      </div>
+
+      <!-- Corpo rolável do modal -->
+      <div class="modal-body-scroll px-5 pt-4 space-y-4">
+
+        <!-- SUB-ABA: ANIMAÇÃO 2D -->
+        <div id="mpanel-anim" class="space-y-3">
+          <div class="relative w-full h-[200px] sm:h-[220px] rounded-2xl bg-[#090d16] border border-slate-800 overflow-hidden">
+            <canvas id="animCanvas" class="w-full h-full block"></canvas>
+            <span id="animPhaseLabel" class="absolute top-2.5 left-2.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-900/85 border border-slate-700 text-emerald-300">
+              Execução Contínua
+            </span>
+          </div>
+
+          <!-- Controles de reprodução -->
+          <div class="flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl p-2">
+            <button id="btnAnimToggle" onclick="toggleAnimPlay()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5">
+              ⏸ Pausar
+            </button>
+            <div class="flex items-center gap-1">
+              <button onclick="setAnimSpeed(0.5)" data-speed="0.5" class="speed-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">0,5x Lenta</button>
+              <button onclick="setAnimSpeed(1)" data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold">1x</button>
+              <button onclick="setAnimSpeed(1.5)" data-speed="1.5" class="speed-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">1,5x</button>
+            </div>
+          </div>
+
+          <!-- Passo a passo -->
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Passo a passo (toque para pausar na pose)</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setAnimStep(0)" class="py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500 text-[11px] font-bold text-slate-200">1. Posição Inicial</button>
+              <button onclick="setAnimStep(1)" class="py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500 text-[11px] font-bold text-slate-200">2. Contração</button>
+              <button onclick="setAnimStep(2)" class="py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500 text-[11px] font-bold text-slate-200">3. Retorno</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">Aparelho na Academia</p>
+              <p id="modalMachineShort" class="text-xs font-semibold text-white mt-0.5 leading-snug"></p>
+            </div>
+            <button onclick="switchModalTab('video')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-
